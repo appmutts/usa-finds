@@ -1,5 +1,5 @@
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
-const API=FN+'checkout',CART=FN+'carrinho';
+const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -74,7 +74,7 @@ function meu(p){return ESTADO.itens.some(i=>i.produto_id===p.id)}
 function liberaMs(p){return p.libera_em&&!meu(p)?new Date(p.libera_em).getTime()-(Date.now()+VOFF):null}
 function tagIndisp(p){
   if(p.disponivel>0)return null;
-  if(p.estoque<=0)return 'Esgotado';
+  if(p.estoque<=0)return 'Esgotado \u00b7 Encomendar';
   const ms=liberaMs(p);
   return ms==null?'Reservado':'Reservado \u00b7 at\u00e9 '+Math.max(1,Math.ceil(ms/60000))+' min';
 }
@@ -96,6 +96,40 @@ async function home(){
   }
   desenha();window.addEventListener('uf-expirou',desenha);
   setInterval(()=>{if(R.querySelector('.tag'))desenha()},30000);
+}
+function encomenda(p){
+  const box=el('div','enc');
+  const abrir=el('button',null,'Encomendar');box.appendChild(abrir);
+  abrir.onclick=()=>{
+    box.textContent='';
+    box.appendChild(el('p','encinfo','N\u00e3o temos este produto agora. Deixe seu WhatsApp e avisamos se ele voltar. N\u00e3o \u00e9 uma promessa de recompra.'));
+    const f=el('form');f.noValidate=true;
+    const l1=el('label',null,'Nome'),n=el('input');n.name='nome';n.maxLength=80;n.autocomplete='name';l1.appendChild(n);
+    const l2=el('label',null,'WhatsApp com DDD'),t=el('input');t.name='telefone';t.type='tel';t.inputMode='tel';t.autocomplete='tel';t.placeholder='(11) 99999-9999';l2.appendChild(t);
+    const hp=el('div','hp');hp.setAttribute('aria-hidden','true');const h=el('input');h.name='site';h.tabIndex=-1;h.autocomplete='off';hp.appendChild(h);
+    const l3=el('label','aceite'),c=el('input');c.type='checkbox';c.name='aceite';
+    l3.append(c,' Entendo que \u00e9 s\u00f3 um pedido de aviso, sem compromisso de compra, e que meu WhatsApp ser\u00e1 usado apenas para avisar sobre este produto.');
+    const m=el('div');m.id='m';
+    const b=el('button',null,'Enviar pedido de aviso');b.type='submit';
+    f.append(l1,l2,hp,l3,b,m);box.appendChild(f);
+    f.onsubmit=async ev=>{
+      ev.preventDefault();m.className='';
+      if(n.value.trim().length<2){m.textContent='Informe seu nome.';return}
+      let d=t.value.replace(/\D/g,'');if(d.startsWith('55')&&d.length===13)d=d.slice(2);
+      if(!/^[1-9][1-9]9\d{8}$/.test(d)){m.textContent='Informe um WhatsApp com DDD, ex.: (11) 99999-9999.';return}
+      if(!c.checked){m.textContent='Marque a caixa para continuar.';return}
+      b.disabled=true;b.textContent='Aguarde...';
+      try{
+        const x=await fetch(ENC,{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({slug:p.slug,nome:n.value.trim(),telefone:t.value,aceite:true,site:h.value})});
+        const j=await x.json().catch(()=>({}));
+        if(j.ok){box.textContent='';const o=el('div','ok','Pedido de aviso registrado. Se o produto voltar, avisamos pelo WhatsApp.');box.appendChild(o);return}
+        m.textContent=j.erro==='limite'?'Muitos pedidos seguidos. Tente novamente mais tarde.':j.erro==='nome'?'Confira o nome.':j.erro==='telefone'?'Confira o WhatsApp.':'N\u00e3o foi poss\u00edvel registrar. Tente novamente.';
+      }catch(e){m.textContent='N\u00e3o foi poss\u00edvel registrar. Tente novamente.'}
+      b.disabled=false;b.textContent='Enviar pedido de aviso';
+    };
+  };
+  return box;
 }
 async function produto(){
   const sp=new URLSearchParams(location.search),slug=sp.get('p');
@@ -123,7 +157,7 @@ async function produto(){
     d.appendChild(el('h1',null,p.nome));d.appendChild(el('div','preco',brl(p.preco_centavos)));
     if(p.descricao)d.appendChild(el('div','desc',p.descricao));
     const ok=p.disponivel>0,t=tagIndisp(p);
-    const est=el('div','est',ok?(p.disponivel===1?'Última unidade':p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t);
+    const est=el('div','est',ok?(p.disponivel===1?'Última unidade':p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):(p.estoque<=0?'Esgotado':t));
     d.appendChild(est);
     if(!ok&&liberaMs(p)!=null){
       const lim=new Date(p.libera_em).getTime();let ult=0;
@@ -147,7 +181,8 @@ async function produto(){
         }else m.className='';
       add.textContent=o;add.disabled=now.disabled=false};
     now.onclick=async()=>{add.disabled=now.disabled=true;if(await reservar())location.href='carrinho.html';else add.disabled=now.disabled=false};
-    d.append(add,now,m);w.append(g,d);R.appendChild(w);
+    if(p.estoque<=0){d.append(encomenda(p))}else d.append(add,now,m);
+    w.append(g,d);R.appendChild(w);
     }
     desenha();window.addEventListener('uf-expirou',async()=>{await carrega();desenha()});
   }catch(e){R.className='msg';R.textContent='Não foi possível carregar o produto.'}
