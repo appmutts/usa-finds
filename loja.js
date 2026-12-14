@@ -134,7 +134,7 @@ async function produto(){
       poll=setInterval(recarrega,25000);
     }
     const m=el('div');m.id='m';
-    const add=el('button',null,ok?'Adicionar ao carrinho':t),now=el('button','sec','Comprar agora');
+    const add=el('button',null,ok?'Adicionar ao carrinho':(p.estoque>0?'Reservado':'Esgotado')),now=el('button','sec','Comprar agora');
     add.disabled=now.disabled=!ok;
     async function reservar(){
       m.textContent='';const j=await cart('reservar',p.id);
