@@ -2,8 +2,11 @@
 const SB_URL='https://zjblxxwpfgrpjtpduyvm.supabase.co';
 const SB_KEY='sb_publishable_oIfF11P8UIUcaMPRNNITdA_rY1XompC'; // sb_publishable_... (Supabase > Settings > API Keys)
 const R=document.getElementById('r');
+const VOLTA='https://appmutts.github.io/usa-finds/admin.html';
+const URL_ERRO=/[#&?](error|error_description)=/.test(location.hash+location.search);
+function limpaUrl(){if(location.hash||location.search)history.replaceState(null,'',location.pathname)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
+const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:true,flowType:'implicit'}});
 
 function limpa(){R.className='';R.textContent=''}
 function login(){
@@ -16,15 +19,16 @@ function login(){
     ev.preventDefault();m.textContent='';const email=i.value.trim().toLowerCase();
     if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(email)){m.textContent='Confira o e-mail.';return}
     b.disabled=true;
-    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false}});
+    const {error}=await sb.auth.signInWithOtp({email,options:{shouldCreateUser:false,emailRedirectTo:VOLTA}});
     b.disabled=false;
     if(error){m.textContent='Não foi possível enviar o código.';return}
     codigo(email);
   };
 }
 function codigo(email){
-  limpa();R.appendChild(el('h1',null,'Digite o código'));
-  R.appendChild(el('p',null,'Enviamos um código para '+email+'.'));
+  limpa();R.appendChild(el('h1',null,'Verifique seu e-mail'));
+  R.appendChild(el('p',null,'Enviamos um link para seu e-mail. Abra o link neste aparelho para entrar.'));
+  R.appendChild(el('p',null,'Se o e-mail trouxer um código, digite abaixo.'));
   const f=el('form');f.noValidate=true;
   const l=el('label',null,'Código'),i=el('input');i.inputMode='numeric';i.autocomplete='one-time-code';i.maxLength=8;l.appendChild(i);
   const b=el('button',null,'Entrar');b.type='submit';const m=el('div');m.id='m';
@@ -40,7 +44,8 @@ function codigo(email){
 async function sair(){await sb.auth.signOut();login()}
 async function lista(){
   const {data:ses}=await sb.auth.getSession();
-  if(!ses.session)return login();
+  const erroLink=URL_ERRO;limpaUrl();
+  if(!ses.session){login();if(erroLink){const m=document.getElementById('m');if(m)m.textContent='Link inválido ou expirado. Peça um novo.'}return}
   limpa();
   const {data:adm}=await sb.rpc('eh_admin');
   if(adm!==true){
