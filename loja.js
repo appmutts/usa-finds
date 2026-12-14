@@ -1,14 +1,72 @@
-const API='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/checkout';
+const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
+const API=FN+'checkout',CART=FN+'carrinho';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 function foto(url,alt){const f=el('div','foto');if(url){const i=el('img');i.src=url;i.alt=alt;i.loading='lazy';f.appendChild(i)}return f}
 const R=$('r');
+
+/* ---------- carrinho (estado no servidor; o navegador guarda so o id) ---------- */
+function carrinhoId(){let id=localStorage.getItem('uf_carrinho');
+  if(!id){id=crypto.randomUUID();localStorage.setItem('uf_carrinho',id)}return id}
+async function cart(acao,produto_id){
+  const x=await fetch(CART,{method:'POST',headers:{'content-type':'application/json'},
+    body:JSON.stringify({acao,carrinho_id:carrinhoId(),produto_id})});
+  return x.json().catch(()=>({ok:false,erro:'falha'}));
+}
+const ERROS={limite_produto:'Voce ja tem o maximo de 2 unidades deste produto.',limite_carrinho:'O carrinho aceita no maximo 5 unidades.',
+  reservado:'Esta unidade esta reservada por outra pessoa agora. Tente de novo em alguns minutos.',esgotado:'Produto esgotado.',
+  limite_ip:'Muitas reservas seguidas. Tente novamente mais tarde.',falha:'Nao foi possivel reservar. Tente novamente.'};
+const msgErro=e=>ERROS[e]||ERROS.falha;
+
+let ESTADO={itens:[],expira:null,offset:0,total:0};
+let tick=null,aviso=null;
+function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')}
+function restante(){return ESTADO.expira?ESTADO.expira-(Date.now()+ESTADO.offset):0}
+function qtdTotal(){return ESTADO.itens.reduce((a,i)=>a+i.quantidade,0)}
+
+function chrome(){
+  const h=document.querySelector('header');
+  if(h&&!$('uf-cart')){const a=el('a','cart');a.id='uf-cart';a.href='carrinho.html';a.setAttribute('aria-label','Carrinho');
+    a.append(el('span',null,'\u{1F6D2}'),el('b',null,''));h.appendChild(a)}
+  if(!$('uf-bar')){const b=el('a','bar');b.id='uf-bar';b.href='carrinho.html';b.hidden=true;document.body.appendChild(b)}
+  if(!$('uf-aviso')){const b=el('div','aviso');b.id='uf-aviso';b.hidden=true;document.body.appendChild(b)}
+}
+function pinta(){
+  const n=qtdTotal(),c=document.querySelector('#uf-cart b');
+  if(c){c.textContent=n;c.hidden=!n}
+  const bar=$('uf-bar');
+  if(bar){bar.hidden=!n;bar.textContent='Seus produtos estao reservados por '+fmt(restante())}
+  const t=$('uf-tempo');if(t)t.textContent=fmt(restante());
+}
+function mostraAviso(txt){const a=$('uf-aviso');if(!a)return;a.textContent=txt;a.hidden=false;clearTimeout(aviso);aviso=setTimeout(()=>a.hidden=true,9000)}
+async function atualiza(){
+  const j=await cart('consultar');
+  if(!j||!j.ok)return ESTADO;
+  const antes=localStorage.getItem('uf_exp');
+  ESTADO={itens:j.itens,total:j.total_centavos,expira:j.expira_em?new Date(j.expira_em).getTime():null,
+    offset:new Date(j.agora).getTime()-Date.now()};
+  if(ESTADO.itens.length){localStorage.setItem('uf_exp',String(ESTADO.expira))}
+  else{localStorage.removeItem('uf_exp');
+    if(antes){mostraAviso('O tempo acabou e o produto voltou para a vitrine.');window.dispatchEvent(new Event('uf-expirou'))}}
+  pinta();return ESTADO;
+}
+async function iniciaCarrinho(){
+  chrome();pinta();
+  await atualiza();
+  clearInterval(tick);
+  tick=setInterval(()=>{if(ESTADO.itens.length&&restante()<=0)atualiza();else pinta()},1000);
+}
+document.addEventListener('DOMContentLoaded',iniciaCarrinho);
+
+/* ---------- vitrine ---------- */
 async function get(slug){
   const x=await fetch(API+(slug?'?slug='+encodeURIComponent(slug):''));
   if(!x.ok)return null; return (await x.json()).produtos||[];
 }
+function tagIndisp(p){return p.disponivel<=0?(p.estoque>0?'Reservado':'Esgotado'):null}
 async function home(){
+  async function desenha(){
   try{
     const ps=await get(); if(!ps)throw 0;
     if(!ps.length){R.className='msg';R.textContent='Em breve, novidades por aqui.';return}
@@ -16,38 +74,135 @@ async function home(){
     for(const p of ps){
       const a=el('a','card');a.href='produto.html?p='+encodeURIComponent(p.slug);
       const f=foto(p.imagens&&p.imagens[0],p.nome);
-      if(p.estoque<=0)f.appendChild(el('span','tag','Esgotado'));
+      const t=tagIndisp(p);if(t)f.appendChild(el('span','tag',t));
       const i=el('div','info');i.appendChild(el('h2','nome',p.nome));i.appendChild(el('div','preco',brl(p.preco_centavos)));
       a.append(f,i);R.appendChild(a);
     }
   }catch(e){R.className='msg';R.textContent='Nao foi possivel carregar os produtos.'}
+  }
+  desenha();window.addEventListener('uf-expirou',desenha);
 }
 async function produto(){
   const sp=new URLSearchParams(location.search),slug=sp.get('p');
+  let p;
+  async function carrega(){const ps=slug&&await get(slug);if(!ps||!ps.length)return false;p=ps[0];return true}
   try{
-    const ps=slug&&await get(slug);
-    if(!ps||!ps.length){R.className='msg';R.textContent='Produto nao encontrado.';return}
-    const p=ps[0];document.title=p.nome+' | USA Finds';
+    if(!await carrega()){R.className='msg';R.textContent='Produto nao encontrado.';return}
+    document.title=p.nome+' | USA Finds';
+    function desenha(){
     R.className='';R.textContent='';
     const w=el('div','prod');
     const g=el('div');const imgs=p.imagens||[];const main=foto(imgs[0],p.nome);g.appendChild(main);
     if(imgs.length>1){const m=el('div','mini');imgs.forEach((u,k)=>{const t=el('img');t.src=u;t.alt=p.nome+' '+(k+1);if(!k)t.className='on';
       t.onclick=()=>{main.querySelector('img').src=u;m.querySelectorAll('img').forEach(x=>x.className='');t.className='on'};m.appendChild(t)});g.appendChild(m)}
     const d=el('div');
-    if(sp.get('obrigado'))d.appendChild(el('div','ok','Obrigado! Seu pagamento esta em confirmacao.'));
     d.appendChild(el('h1',null,p.nome));d.appendChild(el('div','preco',brl(p.preco_centavos)));
     if(p.descricao)d.appendChild(el('div','desc',p.descricao));
-    const ok=p.estoque>0;
-    d.appendChild(el('div','est',ok?(p.estoque<=3?'Ultimas '+p.estoque+' unidades':'Em estoque'):'Esgotado'));
-    const b=el('button',null,ok?'Comprar':'Esgotado');b.disabled=!ok;const m=el('div');m.id='m';
-    b.onclick=async()=>{
-      b.disabled=true;b.textContent='Aguarde...';m.textContent='';
-      try{
-        const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},
-          body:JSON.stringify({produto_id:p.id,redirect_url:location.origin+location.pathname+'?p='+encodeURIComponent(p.slug)+'&obrigado=1'})});
-        const j=await x.json();if(!j.url)throw new Error(j.erro||'erro');location.href=j.url;
-      }catch(err){m.textContent='Nao foi possivel iniciar a compra. Tente novamente.';b.disabled=false;b.textContent='Comprar'}
-    };
-    d.append(b,m);w.append(g,d);R.appendChild(w);
+    const ok=p.disponivel>0,t=tagIndisp(p);
+    d.appendChild(el('div','est',ok?(p.disponivel<=3?'Ultimas '+p.disponivel+' unidades':'Em estoque'):t));
+    const m=el('div');m.id='m';
+    const add=el('button',null,ok?'Adicionar ao carrinho':t),now=el('button','sec','Comprar agora');
+    add.disabled=now.disabled=!ok;
+    async function reservar(){
+      m.textContent='';const j=await cart('reservar',p.id);
+      if(!j.ok){m.textContent=msgErro(j.erro);if(j.erro==='reservado'||j.erro==='esgotado'){await carrega();desenha()}return false}
+      await atualiza();return true;
+    }
+    add.onclick=async()=>{add.disabled=now.disabled=true;const o=add.textContent;add.textContent='Aguarde...';
+      if(await reservar()){m.className='okm';m.textContent='Adicionado! Reservado por '+fmt(restante())+'. ';
+        const a=el('a',null,'Ver carrinho');a.href='carrinho.html';m.appendChild(a);await carrega();
+        }else m.className='';
+      add.textContent=o;add.disabled=now.disabled=false};
+    now.onclick=async()=>{add.disabled=now.disabled=true;if(await reservar())location.href='carrinho.html';else add.disabled=now.disabled=false};
+    d.append(add,now,m);w.append(g,d);R.appendChild(w);
+    }
+    desenha();window.addEventListener('uf-expirou',async()=>{await carrega();desenha()});
   }catch(e){R.className='msg';R.textContent='Nao foi possivel carregar o produto.'}
+}
+
+/* ---------- pagina do carrinho ---------- */
+const CAMPOS=['nome','email','telefone','cep','rua','numero','bairro','cidade','uf','complemento'];
+const ROT={nome:'Nome completo',email:'E-mail',telefone:'Telefone com DDD',cep:'CEP',rua:'Rua',numero:'Numero',bairro:'Bairro',cidade:'Cidade',uf:'UF',complemento:'Complemento (opcional)'};
+const salvos=()=>{try{return JSON.parse(localStorage.getItem('uf_comprador')||'null')}catch(e){return null}};
+function valida(d){
+  const dig=s=>String(d[s]||'').replace(/\D/g,'');
+  if((d.nome||'').trim().length<3)return 'nome';
+  if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email||'').trim()))return 'email';
+  let t=dig('telefone');if(t.startsWith('55')&&t.length>=12)t=t.slice(2);
+  if(!/^[1-9][1-9]9?\d{8}$/.test(t)||(t.length===11&&t[2]!=='9'))return 'telefone';
+  if(dig('cep').length!==8)return 'cep';
+  for(const k of ['rua','numero','bairro','cidade'])if(!(d[k]||'').trim())return k;
+  if(!/^[A-Za-z]{2}$/.test((d.uf||'').trim()))return 'uf';
+  return null;
+}
+async function paginaCarrinho(){
+  const params=new URLSearchParams(location.search);
+  if(params.get('obrigado')){
+    localStorage.removeItem('uf_carrinho');localStorage.removeItem('uf_exp');
+    R.className='';R.textContent='';R.appendChild(el('div','ok','Obrigado! Seu pagamento esta em confirmacao. Assim que for aprovado, entraremos em contato para a entrega.'));
+    const a=el('a','voltar','Voltar para a loja');a.href='./';R.appendChild(a);return;
+  }
+  async function desenha(){
+    await atualiza();R.className='';R.textContent='';
+    if(!ESTADO.itens.length){R.className='msg';R.textContent='Seu carrinho esta vazio.';const a=el('a','voltar','Ver produtos');a.href='./';a.style.display='block';R.appendChild(a);return}
+    R.appendChild(el('h1',null,'Carrinho'));
+    const t=el('div','tempo');t.append('Reservado por ',el('b',null,fmt(restante())));t.lastChild.id='uf-tempo';R.appendChild(t);
+    for(const i of ESTADO.itens){
+      const l=el('div','item');l.appendChild(foto(i.imagem,i.nome));
+      const c=el('div','ic');c.append(el('div','nome',i.nome),el('div',null,i.quantidade+' x '+brl(i.preco_centavos)));
+      const b=el('button','rm','Remover');b.onclick=async()=>{b.disabled=true;await cart('remover',i.produto_id);desenha()};
+      c.appendChild(b);l.appendChild(c);R.appendChild(l);
+    }
+    R.appendChild(el('div','total','Total: '+brl(ESTADO.total)));
+    const f=el('form');f.noValidate=true;R.appendChild(f);
+    const m=el('div');m.id='m';
+    let dados=salvos();
+    function resumo(){
+      f.textContent='';const b=el('div','box');
+      b.append(el('b',null,'Entrega para:'),el('div',null,dados.nome+' - '+dados.telefone),el('div',null,dados.email),
+        el('div',null,dados.rua+', '+dados.numero+(dados.complemento?' - '+dados.complemento:'')+' - '+dados.bairro),
+        el('div',null,dados.cidade+'/'+dados.uf.toUpperCase()+' - CEP '+dados.cep));
+      const ed=el('button','link','Editar');ed.type='button';ed.onclick=()=>form(dados);
+      const es=el('button','link','Esquecer meus dados');es.type='button';es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;form({})};
+      b.append(ed,es);f.appendChild(b);f.appendChild(pagar());
+    }
+    function form(v){
+      f.textContent='';f.appendChild(el('h2',null,'Seus dados'));
+      for(const k of CAMPOS){const lb=el('label',null,ROT[k]);const inp=el('input');inp.name=k;inp.value=v[k]||'';
+        inp.autocomplete={nome:'name',email:'email',telefone:'tel',cep:'postal-code',rua:'address-line1',cidade:'address-level2',uf:'address-level1'}[k]||'off';
+        if(k==='telefone'){inp.type='tel';inp.inputMode='tel';inp.placeholder='(11) 99999-9999'}
+        if(k==='email'){inp.type='email'}
+        if(k==='cep'){inp.inputMode='numeric';inp.maxLength=9;inp.placeholder='00000-000';inp.onblur=viacep}
+        if(k==='uf'){inp.maxLength=2}
+        lb.appendChild(inp);f.appendChild(lb)}
+      f.appendChild(pagar());
+    }
+    async function viacep(){
+      const cep=f.elements.cep.value.replace(/\D/g,'');if(cep.length!==8)return;
+      try{const x=await fetch('https://viacep.com.br/ws/'+cep+'/json/');const j=await x.json();if(j.erro)return;
+        if(j.logradouro)f.elements.rua.value=j.logradouro;if(j.bairro)f.elements.bairro.value=j.bairro;
+        if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf}catch(e){}
+    }
+    function pagar(){
+      const w=el('div');const b=el('button',null,'Pagar '+brl(ESTADO.total));b.type='submit';w.append(b,m);
+      f.onsubmit=async ev=>{
+        ev.preventDefault();m.textContent='';
+        let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
+        const err=valida(d);
+        if(err){m.textContent='Confira o campo: '+ROT[err].replace(' (opcional)','')+'.';return}
+        localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;
+        b.disabled=true;b.textContent='Aguarde...';
+        try{
+          const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},
+            body:JSON.stringify({carrinho_id:carrinhoId(),comprador:d,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
+          const j=await x.json();
+          if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}if(j.erro==='indisponivel'){m.textContent='Um item acabou de esgotar. Remova-o para continuar.';b.disabled=false;b.textContent='Pagar';return}throw 0}
+          location.href=j.url;
+        }catch(e){m.textContent='Nao foi possivel iniciar o pagamento. Tente novamente.';b.disabled=false;b.textContent='Pagar '+brl(ESTADO.total)}
+      };
+      return w;
+    }
+    if(dados&&!valida(dados))resumo();else form(dados||{});
+  }
+  desenha();window.addEventListener('uf-expirou',desenha);
 }
