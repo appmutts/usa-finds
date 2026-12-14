@@ -2,7 +2,7 @@
 const SB_URL='https://zjblxxwpfgrpjtpduyvm.supabase.co';
 const SB_KEY='sb_publishable_oIfF11P8UIUcaMPRNNITdA_rY1XompC'; // sb_publishable_... (Supabase > Settings > API Keys)
 const R=document.getElementById('r');
-const VOLTA=location.origin+location.pathname.replace(/[^/]*$/,'')+'admin.html'; // mesmo endereço onde o admin está (github.io/usa-finds/ ou usafinds.net.br/)
+const VOLTA=location.origin+location.pathname.replace(/[^/]*$/,'')+'admin.html'; // mesmo endereço onde o admin está (github.io/usa-finds/ ou findsusa.com.br/)
 const URL_ERRO=/[#&?](error|error_description)=/.test(location.hash+location.search);
 function limpaUrl(){if(location.hash||location.search)history.replaceState(null,'',location.pathname)}
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
