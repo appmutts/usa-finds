@@ -1,6 +1,6 @@
-/* Admin da lista de encomendas. Chave publica (anon/publishable) do projeto: NUNCA colocar service_role aqui. */
+/* Admin: encomendas, solicitações e pedidos pagos. Chave publica (anon/publishable) do projeto: NUNCA colocar service_role aqui. */
 const SB_URL='https://zjblxxwpfgrpjtpduyvm.supabase.co';
-const SB_KEY='COLE_AQUI_A_CHAVE_PUBLICAVEL'; // sb_publishable_... (Supabase > Settings > API Keys)
+const SB_KEY='sb_publishable_oIfF11P8UIUcaMPRNNITdA_rY1XompC'; // sb_publishable_... (Supabase > Settings > API Keys)
 const R=document.getElementById('r');
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
 const sb=window.supabase.createClient(SB_URL,SB_KEY,{auth:{persistSession:true,autoRefreshToken:true,detectSessionInUrl:false}});
@@ -47,35 +47,97 @@ async function lista(){
     R.appendChild(el('div','msg','Sem acesso.'));
     const b=el('button',null,'Sair');b.onclick=sair;R.appendChild(b);return;
   }
-  const {data,error}=await sb.rpc('listar_encomendas');
-  if(error){R.appendChild(el('div','msg','Não foi possível carregar.'));return}
-  R.appendChild(el('h1',null,'Encomendas'));
-  const top=el('div','top'),lb=el('label'),cb=el('input');cb.type='checkbox';cb.checked=true;cb.style.cssText='display:inline;width:auto;margin-right:6px';
-  lb.append(cb,'Só não avisados');const out=el('button','sec','Sair');out.onclick=sair;top.append(lb,out);R.appendChild(top);
+  const top=el('div','top'),tabs=el('div','tabs');
+  const out=el('button','sec','Sair');out.onclick=sair;top.append(tabs,out);R.appendChild(top);
   const w=el('div','wrap');R.appendChild(w);
-  const fmt=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
-  function desenha(){
-    w.textContent='';
-    const rows=data.filter(r=>!cb.checked||!r.avisado);
-    if(!rows.length){w.appendChild(el('div','msg','Nenhuma encomenda.'));return}
-    const t=el('table'),h=el('tr');['Produto','Nome','WhatsApp','Data','Avisado'].forEach(x=>h.appendChild(el('th',null,x)));t.appendChild(h);
+  const abas=[['Encomendas',encomendas],['Solicitações',solicitacoes],['Pedidos pagos',pedidosPagos]];
+  const bs=abas.map(([n,f])=>{const b=el('button','tab',n);b.type='button';b.onclick=()=>abre(b,f);tabs.appendChild(b);return b});
+  function abre(b,f){bs.forEach(x=>x.classList.toggle('on',x===b));w.textContent='';f(w)}
+  abre(bs[0],encomendas);
+}
+const fmt=d=>new Date(d).toLocaleString('pt-BR',{dateStyle:'short',timeStyle:'short'});
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+function zap(tel){const a=el('a',null,tel);a.href='https://wa.me/'+tel.replace(/\D/g,'');a.target='_blank';a.rel='noopener noreferrer';return a}
+function tabela(cols){const t=el('table'),h=el('tr');cols.forEach(x=>h.appendChild(el('th',null,x)));t.appendChild(h);return t}
+function filtro(w,rotulo,desenha,marcado){
+  const lb=el('label','filtro'),cb=el('input');cb.type='checkbox';cb.checked=marcado;
+  lb.append(cb,rotulo);w.appendChild(lb);const c=el('div');w.appendChild(c);
+  cb.onchange=()=>desenha(c,cb.checked);desenha(c,cb.checked);
+}
+async function encomendas(w){
+  w.appendChild(el('h1',null,'Encomendas'));
+  const {data,error}=await sb.rpc('listar_encomendas');
+  if(error){w.appendChild(el('div','msg','Não foi possível carregar.'));return}
+  filtro(w,'Só não avisados',(c,so)=>{
+    c.textContent='';
+    const rows=data.filter(r=>!so||!r.avisado);
+    if(!rows.length){c.appendChild(el('div','msg','Nenhuma encomenda.'));return}
+    const t=tabela(['Produto','Nome','WhatsApp','Data','Avisado']);
     for(const r of rows){
-      const tr=el('tr',r.avisado?'off':'');
-      const a=el('a',null,r.telefone);a.href='https://wa.me/'+r.telefone.replace(/\D/g,'');a.target='_blank';a.rel='noopener';
-      const td=el('td');td.appendChild(a);
-      const c=el('input');c.type='checkbox';c.checked=r.avisado;c.style.cssText='width:auto;margin:0';
-      c.onchange=async()=>{
-        c.disabled=true;const v=c.checked;
+      const tr=el('tr',r.avisado?'off':''),td=el('td');td.appendChild(zap(r.telefone));
+      const k=el('input');k.type='checkbox';k.checked=r.avisado;k.style.cssText='width:auto;margin:0';
+      k.onchange=async()=>{
+        k.disabled=true;const v=k.checked;
         const {error}=await sb.from('encomendas').update({avisado:v,avisado_em:v?new Date().toISOString():null}).eq('id',r.id);
-        c.disabled=false;
-        if(error){c.checked=!v;alert('Não foi possível salvar.');return}
-        r.avisado=v;r.avisado_em=v?new Date().toISOString():null;desenha();
+        k.disabled=false;
+        if(error){k.checked=!v;alert('Não foi possível salvar.');return}
+        r.avisado=v;r.avisado_em=v?new Date().toISOString():null;w.querySelector('.filtro input').onchange();
       };
-      const ca=el('td');ca.appendChild(c);if(r.avisado_em)ca.append(' '+fmt(r.avisado_em));
+      const ca=el('td');ca.appendChild(k);if(r.avisado_em)ca.append(' '+fmt(r.avisado_em));
       tr.append(el('td',null,r.produto),el('td',null,r.nome),td,el('td',null,fmt(r.criado_em)),ca);t.appendChild(tr);
     }
-    w.appendChild(t);
+    c.appendChild(t);
+  },true);
+}
+function linkSeguro(u){try{const x=new URL(u);return x.protocol==='http:'||x.protocol==='https:'?x.href:null}catch(e){return null}}
+async function solicitacoes(w){
+  w.appendChild(el('h1',null,'Solicitações'));
+  const {data,error}=await sb.rpc('listar_solicitacoes');
+  if(error){w.appendChild(el('div','msg','Não foi possível carregar.'));return}
+  if(!data.length){w.appendChild(el('div','msg','Nenhuma solicitação.'));return}
+  const t=tabela(['Data','Produto','Link','Nome','WhatsApp','Status','Observação']);
+  for(const r of data){
+    const tr=el('tr'),lk=el('td'),h=r.link&&linkSeguro(r.link);
+    if(h){const a=el('a',null,'abrir');a.href=h;a.target='_blank';a.rel='noopener noreferrer';lk.appendChild(a)}
+    const sel=el('select');[['nova','Nova'],['cotada','Cotada'],['respondida','Respondida'],['recusada','Recusada']].forEach(([v,n])=>{const o=el('option',null,n);o.value=v;sel.appendChild(o)});sel.value=r.status;
+    const ob=el('textarea');ob.maxLength=500;ob.rows=2;ob.value=r.observacao||'';ob.placeholder='Ex.: valor cotado';
+    const sv=el('button','mini','Salvar');sv.type='button';const ms=el('span','sv');
+    sv.onclick=async()=>{
+      sv.disabled=true;ms.textContent='';
+      const {error}=await sb.rpc('atualizar_solicitacao',{p_id:r.id,p_status:sel.value,p_obs:ob.value});
+      sv.disabled=false;ms.textContent=error?'Erro ao salvar':'Salvo';
+    };
+    const tdS=el('td');tdS.appendChild(sel);const tdO=el('td');tdO.append(ob,sv,ms);
+    const tdP=el('td');tdP.append(el('b',null,r.marca),' '+r.produto);const tdZ=el('td');tdZ.appendChild(zap(r.telefone));
+    tr.append(el('td',null,fmt(r.criado_em)),tdP,lk,el('td',null,r.nome),tdZ,tdS,tdO);t.appendChild(tr);
   }
-  cb.onchange=desenha;desenha();
+  w.appendChild(t);
+}
+async function pedidosPagos(w){
+  w.appendChild(el('h1',null,'Pedidos pagos'));
+  const {data,error}=await sb.rpc('listar_pedidos_pagos');
+  if(error){w.appendChild(el('div','msg','Não foi possível carregar.'));return}
+  filtro(w,'Só não retirados',(c,so)=>{
+    c.textContent='';
+    const rows=data.filter(r=>!so||!r.retirado_em);
+    if(!rows.length){c.appendChild(el('div','msg','Nenhum pedido.'));return}
+    const t=tabela(['Data','Nome','WhatsApp','Itens','Total','Status','Retirada']);
+    for(const r of rows){
+      const tr=el('tr',r.retirado_em?'off':''),tdZ=el('td');if(r.telefone)tdZ.appendChild(zap(r.telefone));
+      const st=el('td',null,r.status==='pago'?'Pago':'Pago sem estoque — estornar pelo app InfinitePay');
+      const b=el('button','mini',r.retirado_em?'Desfazer':'Retirado');b.type='button';
+      b.onclick=async()=>{
+        b.disabled=true;const v=!r.retirado_em;
+        const {error}=await sb.rpc('marcar_retirado',{p_pedido:r.id,p_retirado:v});
+        b.disabled=false;
+        if(error){alert('Não foi possível salvar.');return}
+        r.retirado_em=v?new Date().toISOString():null;
+        const f=w.querySelector('.filtro input');f.onchange();
+      };
+      const tdR=el('td');tdR.appendChild(b);if(r.retirado_em)tdR.append(' '+fmt(r.retirado_em));
+      tr.append(el('td',null,r.pago_em?fmt(r.pago_em):''),el('td',null,r.nome||''),tdZ,el('td',null,r.itens||''),el('td',null,brl(r.total_centavos)),st,tdR);t.appendChild(tr);
+    }
+    c.appendChild(t);
+  },true);
 }
 lista();

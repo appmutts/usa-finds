@@ -1,5 +1,5 @@
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
-const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar';
+const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
@@ -84,6 +84,7 @@ function tagIndisp(p){
   return ms==null?'Reservado':'Reservado \u00b7 at\u00e9 '+Math.max(1,Math.ceil(ms/60000))+' min';
 }
 async function home(){
+  R.parentNode.appendChild(pedir());
   async function desenha(){
   try{
     await pronto();
@@ -101,6 +102,45 @@ async function home(){
   }
   desenha();window.addEventListener('uf-expirou',desenha);
   setInterval(()=>{if(R.querySelector('.tag'))desenha()},30000);
+}
+function pedir(){
+  const box=el('div','enc pedir');
+  const abrir=el('button','sec','Não achou o que queria? Peça um produto');abrir.type='button';box.appendChild(abrir);
+  abrir.onclick=()=>{
+    box.textContent='';box.appendChild(el('h2',null,'Peça um produto'));
+    const f=el('form');f.noValidate=true;
+    const campo=(rot,nome,max,extra)=>{const l=el('label',null,rot),i=el('input');i.name=nome;i.maxLength=max;if(extra)extra(i);l.appendChild(i);f.appendChild(l);return i};
+    const ma=campo('Marca','marca',80),pr=campo('Nome do produto','produto',120),lk=campo('Link do produto (opcional)','link',300,i=>{i.type='url';i.inputMode='url';i.placeholder='https://'});
+    const n=campo('Seu nome','nome',80,i=>{i.autocomplete='name'});
+    const t=campo('WhatsApp com DDD','telefone',20,i=>{i.type='tel';i.inputMode='tel';i.autocomplete='tel';i.placeholder='(11) 99999-9999'});
+    const hp=el('div','hp');hp.setAttribute('aria-hidden','true');const h=el('input');h.name='site';h.tabIndex=-1;h.autocomplete='off';hp.appendChild(h);
+    const l3=el('label','aceite'),c=el('input');c.type='checkbox';c.name='aceite';
+    l3.append(c,' Entendo que é só uma solicitação, sem compromisso de compra, e que meu WhatsApp será usado apenas para responder sobre este pedido.');
+    const m=el('div');m.id='m';
+    const b=el('button',null,'Enviar solicitação');b.type='submit';
+    f.append(hp,l3,b,m);box.appendChild(f);
+    f.onsubmit=async ev=>{
+      ev.preventDefault();m.className='';
+      if(!ma.value.trim()){m.textContent='Informe a marca.';return}
+      if(pr.value.trim().length<2){m.textContent='Informe o nome do produto.';return}
+      const lv=lk.value.trim();
+      if(lv&&!/^https?:\/\/\S+$/i.test(lv)){m.textContent='O link deve começar com http:// ou https://.';return}
+      if(n.value.trim().length<2){m.textContent='Informe seu nome.';return}
+      let d=t.value.replace(/\D/g,'');if(d.startsWith('55')&&d.length===13)d=d.slice(2);
+      if(!/^[1-9][1-9]9\d{8}$/.test(d)){m.textContent='Informe um WhatsApp com DDD, ex.: (11) 99999-9999.';return}
+      if(!c.checked){m.textContent='Marque a caixa para continuar.';return}
+      b.disabled=true;b.textContent='Aguarde...';
+      try{
+        const x=await fetch(SOL,{method:'POST',headers:{'content-type':'application/json'},
+          body:JSON.stringify({marca:ma.value.trim(),produto:pr.value.trim(),link:lv,nome:n.value.trim(),telefone:t.value,aceite:true,site:h.value})});
+        const j=await x.json().catch(()=>({}));
+        if(j.ok){box.textContent='';box.appendChild(el('div','ok','Solicitação recebida. Respondemos pelo WhatsApp.'));return}
+        m.textContent=j.erro==='limite'?'Muitos pedidos seguidos. Tente novamente mais tarde.':j.erro==='nome'?'Confira o nome.':j.erro==='telefone'?'Confira o WhatsApp.':j.erro==='link'?'Confira o link.':j.erro==='produto'?'Confira a marca e o produto.':'Não foi possível enviar. Tente novamente.';
+      }catch(e){m.textContent='Não foi possível enviar. Tente novamente.'}
+      b.disabled=false;b.textContent='Enviar solicitação';
+    };
+  };
+  return box;
 }
 function encomenda(p){
   const box=el('div','enc');

@@ -60,3 +60,4 @@ form h2{font-family:var(--serif);font-weight:600;font-size:22px;margin:16px 0 10
 .foto.vazia{display:flex;align-items:center;justify-content:center;background:linear-gradient(160deg,#FBF4F0 0%,#F5E6E1 100%)}
 .foto .soon{color:var(--muted);font-family:var(--serif);font-style:italic;font-weight:500;font-size:19px;letter-spacing:.04em}
 .enc .encinfo{color:#4A3548;line-height:1.5;margin:0 0 12px}.enc .aceite{display:flex;gap:8px;align-items:flex-start;font-size:13px;color:#4A3548;margin:4px 0 14px}.enc .aceite input{width:auto;margin:3px 0 0}.hp{position:absolute;left:-9999px;width:1px;height:1px;overflow:hidden}
+.pedir{max-width:480px;margin:28px auto 8px}.pedir h2{font-family:var(--serif);font-weight:600;font-size:24px;margin:0 0 10px}
