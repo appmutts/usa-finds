@@ -6,7 +6,7 @@ function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=
 function foto(url,alt){const f=el('div','foto');if(url){const i=el('img');i.src=url;i.alt=alt;i.loading='lazy';f.appendChild(i)}return f}
 const R=$('r');
 
-/* ---------- carrinho (estado no servidor; o navegador guarda so o id) ---------- */
+/* ---------- carrinho (estado no servidor; o navegador guarda só o id) ---------- */
 function carrinhoId(){let id=localStorage.getItem('uf_carrinho');
   if(!id){id=crypto.randomUUID();localStorage.setItem('uf_carrinho',id)}return id}
 async function cart(acao,produto_id){
@@ -14,9 +14,9 @@ async function cart(acao,produto_id){
     body:JSON.stringify({acao,carrinho_id:carrinhoId(),produto_id})});
   return x.json().catch(()=>({ok:false,erro:'falha'}));
 }
-const ERROS={limite_produto:'Voce ja tem o maximo de 2 unidades deste produto.',limite_carrinho:'O carrinho aceita no maximo 5 unidades.',
-  reservado:'Esta unidade esta reservada por outra pessoa agora. Tente de novo em alguns minutos.',esgotado:'Produto esgotado.',
-  limite_ip:'Muitas reservas seguidas. Tente novamente mais tarde.',falha:'Nao foi possivel reservar. Tente novamente.'};
+const ERROS={limite_produto:'Você já tem o máximo de 2 unidades deste produto.',limite_carrinho:'O carrinho aceita no maximo 5 unidades.',
+  reservado:'Esta unidade está reservada por outra pessoa agora. Tente de novo em alguns minutos.',esgotado:'Produto esgotado.',
+  limite_ip:'Muitas reservas seguidas. Tente novamente mais tarde.',falha:'Não foi possível reservar. Tente novamente.'};
 const msgErro=e=>ERROS[e]||ERROS.falha;
 
 let ESTADO={itens:[],expira:null,offset:0,total:0};
@@ -36,19 +36,19 @@ function pinta(){
   const n=qtdTotal(),c=document.querySelector('#uf-cart b');
   if(c){c.textContent=n;c.hidden=!n}
   const bar=$('uf-bar');
-  if(bar){bar.hidden=!n;bar.textContent='Seus produtos estao reservados por '+fmt(restante())}
+  if(bar){bar.hidden=!n;bar.textContent='Seus produtos estão reservados por '+fmt(restante())}
   const t=$('uf-tempo');if(t)t.textContent=fmt(restante());
 }
 function mostraAviso(txt){const a=$('uf-aviso');if(!a)return;a.textContent=txt;a.hidden=false;clearTimeout(aviso);aviso=setTimeout(()=>a.hidden=true,9000)}
 async function atualiza(){
   const j=await cart('consultar');
   if(!j||!j.ok)return ESTADO;
-  const antes=localStorage.getItem('uf_exp');
+  const antes=Number(localStorage.getItem('uf_exp'))||null;
   ESTADO={itens:j.itens,total:j.total_centavos,expira:j.expira_em?new Date(j.expira_em).getTime():null,
     offset:new Date(j.agora).getTime()-Date.now()};
   if(ESTADO.itens.length){localStorage.setItem('uf_exp',String(ESTADO.expira))}
   else{localStorage.removeItem('uf_exp');
-    if(antes){mostraAviso('O tempo acabou e o produto voltou para a vitrine.');window.dispatchEvent(new Event('uf-expirou'))}}
+    if(antes&&antes<=new Date(j.agora).getTime()){mostraAviso('O tempo acabou e o produto voltou para a vitrine.');window.dispatchEvent(new Event('uf-expirou'))}}
   pinta();return ESTADO;
 }
 async function iniciaCarrinho(){
@@ -78,7 +78,7 @@ async function home(){
       const i=el('div','info');i.appendChild(el('h2','nome',p.nome));i.appendChild(el('div','preco',brl(p.preco_centavos)));
       a.append(f,i);R.appendChild(a);
     }
-  }catch(e){R.className='msg';R.textContent='Nao foi possivel carregar os produtos.'}
+  }catch(e){R.className='msg';R.textContent='Não foi possível carregar os produtos.'}
   }
   desenha();window.addEventListener('uf-expirou',desenha);
 }
@@ -87,7 +87,7 @@ async function produto(){
   let p;
   async function carrega(){const ps=slug&&await get(slug);if(!ps||!ps.length)return false;p=ps[0];return true}
   try{
-    if(!await carrega()){R.className='msg';R.textContent='Produto nao encontrado.';return}
+    if(!await carrega()){R.className='msg';R.textContent='Produto não encontrado.';return}
     document.title=p.nome+' | USA Finds';
     function desenha(){
     R.className='';R.textContent='';
@@ -99,7 +99,7 @@ async function produto(){
     d.appendChild(el('h1',null,p.nome));d.appendChild(el('div','preco',brl(p.preco_centavos)));
     if(p.descricao)d.appendChild(el('div','desc',p.descricao));
     const ok=p.disponivel>0,t=tagIndisp(p);
-    d.appendChild(el('div','est',ok?(p.disponivel<=3?'Ultimas '+p.disponivel+' unidades':'Em estoque'):t));
+    d.appendChild(el('div','est',ok?(p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t));
     const m=el('div');m.id='m';
     const add=el('button',null,ok?'Adicionar ao carrinho':t),now=el('button','sec','Comprar agora');
     add.disabled=now.disabled=!ok;
@@ -117,12 +117,12 @@ async function produto(){
     d.append(add,now,m);w.append(g,d);R.appendChild(w);
     }
     desenha();window.addEventListener('uf-expirou',async()=>{await carrega();desenha()});
-  }catch(e){R.className='msg';R.textContent='Nao foi possivel carregar o produto.'}
+  }catch(e){R.className='msg';R.textContent='Não foi possível carregar o produto.'}
 }
 
-/* ---------- pagina do carrinho ---------- */
+/* ---------- página do carrinho ---------- */
 const CAMPOS=['nome','email','telefone','cep','rua','numero','bairro','cidade','uf','complemento'];
-const ROT={nome:'Nome completo',email:'E-mail',telefone:'Telefone com DDD',cep:'CEP',rua:'Rua',numero:'Numero',bairro:'Bairro',cidade:'Cidade',uf:'UF',complemento:'Complemento (opcional)'};
+const ROT={nome:'Nome completo',email:'E-mail',telefone:'Telefone com DDD',cep:'CEP',rua:'Rua',numero:'Número',bairro:'Bairro',cidade:'Cidade',uf:'UF',complemento:'Complemento (opcional)'};
 const salvos=()=>{try{return JSON.parse(localStorage.getItem('uf_comprador')||'null')}catch(e){return null}};
 function valida(d){
   const dig=s=>String(d[s]||'').replace(/\D/g,'');
@@ -139,18 +139,18 @@ async function paginaCarrinho(){
   const params=new URLSearchParams(location.search);
   if(params.get('obrigado')){
     localStorage.removeItem('uf_carrinho');localStorage.removeItem('uf_exp');
-    R.className='';R.textContent='';R.appendChild(el('div','ok','Obrigado! Seu pagamento esta em confirmacao. Assim que for aprovado, entraremos em contato para a entrega.'));
+    R.className='';R.textContent='';R.appendChild(el('div','ok','Obrigado! Seu pagamento está em confirmação. Assim que for aprovado, entraremos em contato para a entrega.'));
     const a=el('a','voltar','Voltar para a loja');a.href='./';R.appendChild(a);return;
   }
   async function desenha(){
     await atualiza();R.className='';R.textContent='';
-    if(!ESTADO.itens.length){R.className='msg';R.textContent='Seu carrinho esta vazio.';const a=el('a','voltar','Ver produtos');a.href='./';a.style.display='block';R.appendChild(a);return}
+    if(!ESTADO.itens.length){R.className='msg';R.textContent='Seu carrinho está vazio.';const a=el('a','voltar','Ver produtos');a.href='./';a.style.display='block';R.appendChild(a);return}
     R.appendChild(el('h1',null,'Carrinho'));
     const t=el('div','tempo');t.append('Reservado por ',el('b',null,fmt(restante())));t.lastChild.id='uf-tempo';R.appendChild(t);
     for(const i of ESTADO.itens){
       const l=el('div','item');l.appendChild(foto(i.imagem,i.nome));
       const c=el('div','ic');c.append(el('div','nome',i.nome),el('div',null,i.quantidade+' x '+brl(i.preco_centavos)));
-      const b=el('button','rm','Remover');b.onclick=async()=>{b.disabled=true;await cart('remover',i.produto_id);desenha()};
+      const b=el('button','rm','Remover');b.onclick=async()=>{b.disabled=true;await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();mostraAviso('Produto removido do carrinho.')};
       c.appendChild(b);l.appendChild(c);R.appendChild(l);
     }
     R.appendChild(el('div','total','Total: '+brl(ESTADO.total)));
@@ -198,7 +198,7 @@ async function paginaCarrinho(){
           const j=await x.json();
           if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}if(j.erro==='indisponivel'){m.textContent='Um item acabou de esgotar. Remova-o para continuar.';b.disabled=false;b.textContent='Pagar';return}throw 0}
           location.href=j.url;
-        }catch(e){m.textContent='Nao foi possivel iniciar o pagamento. Tente novamente.';b.disabled=false;b.textContent='Pagar '+brl(ESTADO.total)}
+        }catch(e){m.textContent='Não foi possível iniciar o pagamento. Tente novamente.';b.disabled=false;b.textContent='Pagar '+brl(ESTADO.total)}
       };
       return w;
     }
