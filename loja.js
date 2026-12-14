@@ -3,7 +3,7 @@ const API=FN+'checkout',CART=FN+'carrinho';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 function el(tag,cls,txt){const e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
-function foto(url,alt){const f=el('div','foto');if(url){const i=el('img');i.src=url;i.alt=alt;i.loading='lazy';f.appendChild(i)}return f}
+function foto(url,alt){const f=el('div','foto');if(url){const i=el('img');i.src=url;i.alt=alt;i.loading='lazy';f.appendChild(i)}else{f.classList.add('vazia');f.appendChild(el('span','soon','Foto em breve'))}return f}
 const R=$('r');
 
 /* ---------- carrinho (estado no servidor; o navegador guarda só o id) ---------- */

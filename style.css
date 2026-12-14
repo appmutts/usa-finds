@@ -49,3 +49,5 @@ form label{display:block;font-size:13px;color:#555;margin-bottom:10px}
 form input{display:block;width:100%;padding:12px;font-size:16px;border:1px solid #ccc;border-radius:10px;margin-top:4px}
 form h2{font-size:18px;margin:16px 0 10px}
 .box{background:#fff;border-radius:12px;padding:12px;margin:12px 0 16px;line-height:1.5}
+
+.foto.vazia{display:flex;align-items:center;justify-content:center}.foto .soon{color:#888;font-size:14px}
