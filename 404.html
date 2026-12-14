@@ -1,0 +1,11 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USA Finds</title>
+<style>body{font-family:-apple-system,system-ui,sans-serif;text-align:center;padding:60px 20px;color:#444}a{color:#111;font-weight:700}</style></head><body>
+<p id="t">Pagina nao encontrada.</p><p><a href="/usa-finds/">Ir para a loja</a></p>
+<script>
+// atalho /usa-finds/p/<slug> -> produto.html?p=<slug>
+var m=location.pathname.match(/^\/usa-finds\/p\/([a-z0-9-]+)\/?$/);
+if(m){document.getElementById('t').textContent='Abrindo...';location.replace('/usa-finds/produto.html?p='+m[1]+location.hash)}
+</script></body></html>
