@@ -51,23 +51,37 @@ async function atualiza(){
     if(antes&&antes<=new Date(j.agora).getTime()){mostraAviso('O tempo acabou e o produto voltou para a vitrine.');window.dispatchEvent(new Event('uf-expirou'))}}
   pinta();return ESTADO;
 }
+let PRONTO=null;
+function pronto(){return PRONTO||(PRONTO=atualiza())}
 async function iniciaCarrinho(){
   chrome();pinta();
-  await atualiza();
+  await pronto();
   clearInterval(tick);
   tick=setInterval(()=>{if(ESTADO.itens.length&&restante()<=0)atualiza();else pinta()},1000);
 }
 document.addEventListener('DOMContentLoaded',iniciaCarrinho);
 
 /* ---------- vitrine ---------- */
+let VOFF=0;
 async function get(slug){
   const x=await fetch(API+(slug?'?slug='+encodeURIComponent(slug):''));
-  if(!x.ok)return null; return (await x.json()).produtos||[];
+  if(!x.ok)return null; const j=await x.json();
+  if(j.agora)VOFF=new Date(j.agora).getTime()-Date.now();
+  return j.produtos||[];
 }
-function tagIndisp(p){return p.disponivel<=0?(p.estoque>0?'Reservado':'Esgotado'):null}
+/* reservado por OUTRA pessoa: disponivel 0, estoque > 0, e o item nao esta no carrinho desta pessoa */
+function meu(p){return ESTADO.itens.some(i=>i.produto_id===p.id)}
+function liberaMs(p){return p.libera_em&&!meu(p)?new Date(p.libera_em).getTime()-(Date.now()+VOFF):null}
+function tagIndisp(p){
+  if(p.disponivel>0)return null;
+  if(p.estoque<=0)return 'Esgotado';
+  const ms=liberaMs(p);
+  return ms==null?'Reservado':'Reservado \u00b7 at\u00e9 '+Math.max(1,Math.ceil(ms/60000))+' min';
+}
 async function home(){
   async function desenha(){
   try{
+    await pronto();
     const ps=await get(); if(!ps)throw 0;
     if(!ps.length){R.className='msg';R.textContent='Em breve, novidades por aqui.';return}
     R.className='grade';R.textContent='';
@@ -81,15 +95,25 @@ async function home(){
   }catch(e){R.className='msg';R.textContent='Não foi possível carregar os produtos.'}
   }
   desenha();window.addEventListener('uf-expirou',desenha);
+  setInterval(()=>{if(R.querySelector('.tag'))desenha()},30000);
 }
 async function produto(){
   const sp=new URLSearchParams(location.search),slug=sp.get('p');
   let p;
   async function carrega(){const ps=slug&&await get(slug);if(!ps||!ps.length)return false;p=ps[0];return true}
+  let rel=null,poll=null,busca=false;
+  async function recarrega(){
+    if(busca)return;busca=true;
+    try{const antes=JSON.stringify([p.disponivel,p.estoque,p.libera_em]);await carrega();
+      if(JSON.stringify([p.disponivel,p.estoque,p.libera_em])!==antes)desenha()}catch(e){}
+    busca=false;
+  }
   try{
+    await pronto();
     if(!await carrega()){R.className='msg';R.textContent='Produto não encontrado.';return}
     document.title=p.nome+' | USA Finds';
     function desenha(){
+    clearInterval(rel);clearInterval(poll);
     R.className='';R.textContent='';
     const w=el('div','prod');
     const g=el('div');const imgs=p.imagens||[];const main=foto(imgs[0],p.nome);g.appendChild(main);
@@ -99,7 +123,16 @@ async function produto(){
     d.appendChild(el('h1',null,p.nome));d.appendChild(el('div','preco',brl(p.preco_centavos)));
     if(p.descricao)d.appendChild(el('div','desc',p.descricao));
     const ok=p.disponivel>0,t=tagIndisp(p);
-    d.appendChild(el('div','est',ok?(p.disponivel===1?'Última unidade':p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t));
+    const est=el('div','est',ok?(p.disponivel===1?'Última unidade':p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t);
+    d.appendChild(est);
+    if(!ok&&liberaMs(p)!=null){
+      const lim=new Date(p.libera_em).getTime();let ult=0;
+      const rest=()=>lim-(Date.now()+VOFF);
+      const pinta2=()=>{est.textContent='Reservado por outra pessoa. Pode voltar em até '+fmt(rest())};
+      pinta2();
+      rel=setInterval(()=>{pinta2();if(rest()<=0&&Date.now()-ult>4000){ult=Date.now();recarrega()}},1000);
+      poll=setInterval(recarrega,25000);
+    }
     const m=el('div');m.id='m';
     const add=el('button',null,ok?'Adicionar ao carrinho':t),now=el('button','sec','Comprar agora');
     add.disabled=now.disabled=!ok;
