@@ -38,7 +38,7 @@ header .cart b{position:absolute;top:-6px;right:-8px;background:#111;color:#fff;
 .aviso{position:fixed;left:12px;right:12px;bottom:64px;background:#fff;border:1px solid #ddd;box-shadow:0 4px 18px #0003;border-radius:12px;padding:14px;text-align:center;z-index:21}
 body{padding-bottom:56px}
 button.sec{background:#fff;color:#111;border:2px solid #111;margin-top:10px}
-.okm{color:#0a6b2d;margin-top:12px;font-size:14px}.okm a{text-decoration:underline}
+#m.okm{color:#0a6b2d;margin-top:12px;font-size:14px}#m.okm a{text-decoration:underline}
 .tempo{background:#fff3cd;border-radius:10px;padding:10px 12px;margin:8px 0 14px}
 .item{display:grid;grid-template-columns:84px 1fr;gap:12px;background:#fff;border-radius:12px;padding:10px;margin-bottom:10px;box-shadow:0 1px 6px #0001}
 .item .foto{border-radius:8px}.item .nome{font-size:15px;margin-bottom:4px}
