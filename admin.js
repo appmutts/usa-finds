@@ -13,7 +13,7 @@ function login(){
   limpa();R.appendChild(el('h1',null,'Entrar'));
   const f=el('form');f.noValidate=true;
   const l=el('label',null,'E-mail'),i=el('input');i.type='email';i.autocomplete='email';l.appendChild(i);
-  const b=el('button',null,'Enviar código');b.type='submit';const m=el('div');m.id='m';
+  const b=el('button',null,'Enviar link de acesso');b.type='submit';const m=el('div');m.id='m';
   f.append(l,b,m);R.appendChild(f);
   f.onsubmit=async ev=>{
     ev.preventDefault();m.textContent='';const email=i.value.trim().toLowerCase();
