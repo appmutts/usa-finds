@@ -226,7 +226,7 @@ async function produto(){
         }else m.className='';
       add.textContent=o;add.disabled=now.disabled=false};
     now.onclick=async()=>{add.disabled=now.disabled=true;if(await reservar())location.href='carrinho.html';else add.disabled=now.disabled=false};
-    if(p.estoque<=0){d.append(encomenda(p))}else d.append(add,now,m);
+    if(p.estoque<=0){d.append(encomenda(p))}else{d.append(add,now,m);const sd=el('p','semtroca','Sem troca ou devolução. ');const sa=el('a',null,'Veja os termos');sa.href='termos.html';sd.append(sa,'.');d.appendChild(sd)}
     w.append(g,d);R.appendChild(w);
     }
     desenha();window.addEventListener('uf-expirou',async()=>{await carrega();desenha()});
@@ -306,9 +306,15 @@ async function paginaCarrinho(){
         if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf}catch(e){}
     }
     function pagar(){
-      const w=el('div');const b=el('button',null,'Pagar '+brl(ESTADO.total));b.type='submit';w.append(b,m);
+      const w=el('div');const b=el('button',null,'Pagar '+brl(ESTADO.total));b.type='submit';
+      const la=el('label','aceite'),ck=el('input');ck.type='checkbox';ck.name='aceite_termos';
+      const ta=el('a',null,'termos de compra');ta.href='termos.html';ta.target='_blank';ta.rel='noopener';
+      la.append(ck,' Li e concordo com os ',ta);
+      b.disabled=true;ck.onchange=()=>{b.disabled=!ck.checked;if(ck.checked)m.textContent=''};
+      w.append(la,b,m);
       f.onsubmit=async ev=>{
         ev.preventDefault();m.textContent='';
+        if(!ck.checked){m.textContent='Marque a caixa para continuar.';return}
         let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
         const err=valida(d);
         if(err){m.textContent='Confira o campo: '+ROT[err].replace(' (opcional)','')+'.';return}
@@ -316,9 +322,9 @@ async function paginaCarrinho(){
         b.disabled=true;b.textContent='Aguarde...';
         try{
           const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},
-            body:JSON.stringify({carrinho_id:carrinhoId(),comprador:d,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
+            body:JSON.stringify({carrinho_id:carrinhoId(),aceite_termos:true,comprador:d,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
           const j=await x.json();
-          if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}if(j.erro==='indisponivel'){m.textContent='Um item acabou de esgotar. Remova-o para continuar.';b.disabled=false;b.textContent='Pagar';return}throw 0}
+          if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}if(j.erro==='termos'){m.textContent='Marque a caixa para continuar.';b.disabled=false;b.textContent='Pagar '+brl(ESTADO.total);return}if(j.erro==='indisponivel'){m.textContent='Um item acabou de esgotar. Remova-o para continuar.';b.disabled=false;b.textContent='Pagar';return}throw 0}
           location.href=j.url;
         }catch(e){m.textContent='Não foi possível iniciar o pagamento. Tente novamente.';b.disabled=false;b.textContent='Pagar '+brl(ESTADO.total)}
       };
