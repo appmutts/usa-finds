@@ -1,0 +1,36 @@
+<!DOCTYPE html>
+<html lang="pt-BR"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>USA Finds</title>
+<style>
+body{font-family:-apple-system,system-ui,sans-serif;margin:0;background:#f6f6f6;display:flex;justify-content:center;padding:24px}
+.c{background:#fff;border-radius:16px;padding:24px;max-width:380px;width:100%;box-shadow:0 2px 12px #0001}
+h1{font-size:14px;color:#888;margin:0 0 16px;letter-spacing:.1em}
+h2{margin:0 0 8px}.p{font-size:32px;font-weight:700;margin:8px 0}
+.e{color:#666;font-size:14px;margin-bottom:20px}
+button{width:100%;padding:16px;font-size:18px;border:0;border-radius:12px;background:#111;color:#fff}
+button:disabled{opacity:.5}#m{color:#b00;margin-top:12px;font-size:14px}
+</style></head><body><div class="c">
+<h1>USA FINDS</h1><div id="r">Carregando...</div></div>
+<script>
+const API='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/checkout';
+const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
+const r=document.getElementById('r');
+function esc(s){const d=document.createElement('div');d.textContent=s;return d.innerHTML}
+fetch(API).then(x=>x.json()).then(({produtos})=>{
+  const p=produtos[0]; if(!p){r.textContent='Sem produtos.';return}
+  r.innerHTML=`<h2>${esc(p.nome)}</h2><div class="p">${brl(p.preco_centavos)}</div>
+  <div class="e">${p.estoque>0?p.estoque+' em estoque':'Esgotado'}</div>
+  <button id="b" ${p.estoque>0?'':'disabled'}>Comprar</button><div id="m"></div>`;
+  document.getElementById('b').onclick=async e=>{
+    e.target.disabled=true;e.target.textContent='Aguarde...';
+    try{
+      const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},
+        body:JSON.stringify({produto_id:p.id,redirect_url:location.href.split('?')[0]+'?obrigado=1'})});
+      const j=await x.json(); if(!j.url) throw new Error(j.erro||'erro');
+      location.href=j.url;
+    }catch(err){document.getElementById('m').textContent='Nao foi possivel iniciar a compra.';e.target.disabled=false;e.target.textContent='Comprar'}
+  };
+  if(new URLSearchParams(location.search).get('obrigado'))r.insertAdjacentHTML('afterbegin','<p>Obrigado! Pagamento em confirmacao.</p>');
+}).catch(()=>r.textContent='Erro ao carregar.');
+</script></body></html>
