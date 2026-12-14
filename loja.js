@@ -25,10 +25,15 @@ function fmt(ms){const s=Math.max(0,Math.ceil(ms/1000));return String(Math.floor
 function restante(){return ESTADO.expira?ESTADO.expira-(Date.now()+ESTADO.offset):0}
 function qtdTotal(){return ESTADO.itens.reduce((a,i)=>a+i.quantidade,0)}
 
+function iconeCarrinho(){
+  const N='http://www.w3.org/2000/svg',s=document.createElementNS(N,'svg');
+  for(const [k,v] of Object.entries({viewBox:'0 0 24 24',width:'24',height:'24',fill:'none',stroke:'currentColor','stroke-width':'1.75','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'}))s.setAttribute(k,v);
+  for(const d of ['M3 4h2.2l2.1 10.2a1.5 1.5 0 0 0 1.5 1.2h8.4a1.5 1.5 0 0 0 1.5-1.1L20.4 8H6','M9.5 20h.01','M17 20h.01']){const p=document.createElementNS(N,'path');p.setAttribute('d',d);s.appendChild(p)}
+  return s}
 function chrome(){
   const h=document.querySelector('header');
   if(h&&!$('uf-cart')){const a=el('a','cart');a.id='uf-cart';a.href='carrinho.html';a.setAttribute('aria-label','Carrinho');
-    a.append(el('span',null,'\u{1F6D2}'),el('b',null,''));h.appendChild(a)}
+    a.append(iconeCarrinho(),el('b',null,''));h.appendChild(a)}
   if(!$('uf-bar')){const b=el('a','bar');b.id='uf-bar';b.href='carrinho.html';b.hidden=true;document.body.appendChild(b)}
   if(!$('uf-aviso')){const b=el('div','aviso');b.id='uf-aviso';b.hidden=true;document.body.appendChild(b)}
 }
