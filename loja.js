@@ -99,7 +99,7 @@ async function produto(){
     d.appendChild(el('h1',null,p.nome));d.appendChild(el('div','preco',brl(p.preco_centavos)));
     if(p.descricao)d.appendChild(el('div','desc',p.descricao));
     const ok=p.disponivel>0,t=tagIndisp(p);
-    d.appendChild(el('div','est',ok?(p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t));
+    d.appendChild(el('div','est',ok?(p.disponivel===1?'Última unidade':p.disponivel<=3?'Últimas '+p.disponivel+' unidades':'Em estoque'):t));
     const m=el('div');m.id='m';
     const add=el('button',null,ok?'Adicionar ao carrinho':t),now=el('button','sec','Comprar agora');
     add.disabled=now.disabled=!ok;
