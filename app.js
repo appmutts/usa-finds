@@ -31,7 +31,7 @@ function ico(n,s=24){const d=document.createElement('div');
   d.innerHTML='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" width="'+s+'" height="'+s+'" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">'+IC[n]+'</svg>';
   return d.firstChild}
 /* fotos quadradas (so na previa): slug -> img/quadrado/<slug>.jpg; sem versao, cai na URL original */
-const QUAD=new Set(['garrafa-owala','gucci-flora','olaplex-3-7','good-girl','nerds-rainbow','nerds-very-berry','nerds-cherry-lemonade']);
+const QUAD=new Set(); /* fotos inteiras: usa a original (contain + fundo claro) */
 const qimg=(slug,url,peq)=>QUAD.has(slug)?'img/quadrado/'+(peq?'600/':'')+slug+'.jpg':url;
 const fmtP=c=>'R$\u00a0'+(c/100).toLocaleString('pt-BR',c%100===0?{maximumFractionDigits:0}:{minimumFractionDigits:2,maximumFractionDigits:2});
 function rot(txt,c){const sp=h('span','rt',c==null?txt:txt+' \u00b7 '+fmtP(c));return [sp,ico('arrow',20)]}
