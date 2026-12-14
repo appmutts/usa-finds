@@ -210,19 +210,28 @@ async function paginaCarrinho(){
     R.className='';R.textContent='';R.appendChild(el('div','ok','Obrigado! Seu pagamento está em confirmação. Assim que for aprovado, entraremos em contato para a entrega.'));
     const a=el('a','voltar','Voltar para a loja');a.href='./';R.appendChild(a);return;
   }
+  let rascunho=null;
+  function guarda(){const g=R.querySelector('form');if(g&&g.elements.nome){rascunho={};for(const k of CAMPOS)rascunho[k]=g.elements[k].value}}
   async function desenha(){
+    guarda();
     await atualiza();R.className='';R.textContent='';
     if(!ESTADO.itens.length){R.className='msg';R.textContent='Seu carrinho está vazio.';const a=el('a','voltar','Ver produtos');a.href='./';a.style.display='block';R.appendChild(a);return}
-    R.appendChild(el('h1',null,'Carrinho'));
     const t=el('div','tempo');t.append('Reservado por ',el('b',null,fmt(restante())));t.lastChild.id='uf-tempo';R.appendChild(t);
+    const s1=el('div'),s2=el('div');R.append(s1,s2);
+    s1.appendChild(el('h1',null,'Carrinho'));
     for(const i of ESTADO.itens){
       const l=el('div','item');l.appendChild(foto(i.imagem,i.nome));
       const c=el('div','ic');c.append(el('div','nome',i.nome),el('div',null,i.quantidade+' x '+brl(i.preco_centavos)));
       const b=el('button','rm','Remover');b.onclick=async()=>{b.disabled=true;await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();mostraAviso('Produto removido do carrinho.')};
-      c.appendChild(b);l.appendChild(c);R.appendChild(l);
+      c.appendChild(b);l.appendChild(c);s1.appendChild(l);
     }
-    R.appendChild(el('div','total','Total: '+brl(ESTADO.total)));
-    const f=el('form');f.noValidate=true;R.appendChild(f);
+    s1.appendChild(el('div','total','Total: '+brl(ESTADO.total)));
+    const cont=el('button',null,'Continuar');cont.type='button';cont.onclick=()=>{location.hash='dados'};s1.appendChild(cont);
+    const vb=el('button','sec','Voltar ao carrinho');vb.type='button';vb.onclick=()=>{if(location.hash==='#dados')history.back();else mostra()};
+    s2.append(el('h1',null,'Dados para entrega'),el('div','box',qtdTotal()+(qtdTotal()===1?' item':' itens')+' - Total: '+brl(ESTADO.total)));
+    const f=el('form');f.noValidate=true;s2.appendChild(f);s2.appendChild(vb);
+    function mostra(){guarda();const e2=location.hash==='#dados';s1.hidden=e2;s2.hidden=!e2;if(e2)window.scrollTo(0,0)}
+    window.onhashchange=mostra;
     const m=el('div');m.id='m';
     let dados=salvos();
     function resumo(){
@@ -231,7 +240,7 @@ async function paginaCarrinho(){
         el('div',null,dados.rua+', '+dados.numero+(dados.complemento?' - '+dados.complemento:'')+' - '+dados.bairro),
         el('div',null,dados.cidade+'/'+dados.uf.toUpperCase()+' - CEP '+dados.cep));
       const ed=el('button','link','Editar');ed.type='button';ed.onclick=()=>form(dados);
-      const es=el('button','link','Esquecer meus dados');es.type='button';es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;form({})};
+      const es=el('button','link','Esquecer meus dados');es.type='button';es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;rascunho=null;form({})};
       b.append(ed,es);f.appendChild(b);f.appendChild(pagar());
     }
     function form(v){
@@ -270,7 +279,7 @@ async function paginaCarrinho(){
       };
       return w;
     }
-    if(dados&&!valida(dados))resumo();else form(dados||{});
+    if(dados&&!valida(dados))resumo();else form(rascunho||dados||{});mostra();
   }
   desenha();window.addEventListener('uf-expirou',desenha);
 }
