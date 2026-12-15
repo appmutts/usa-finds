@@ -82,7 +82,7 @@ function chrome(tipo){
     ?h('button',{class:'ib',type:'button','aria-label':'Buscar',onclick:()=>{scrollTo({top:0,behavior:'smooth'});const i=$('q');i&&i.focus()}},ico('search'))
     :h('button',{class:'ib',type:'button','aria-label':'Voltar',onclick:voltar},ico('back'));
   const dir=h('a',{class:'ib',href:'carrinho.html','aria-label':'Sacola'},ico('bag'),h('b',{id:'uf-n',hidden:true}));
-  hd.append(esq,h('a',{class:'logo',href:'./'},'Finds USA'),dir);document.body.prepend(hd);
+  hd.append(esq,h('a',{class:'logo',href:'./'},h('img',{src:'img/marca/logo-96.png',srcset:'img/marca/logo-96.png 1x,img/marca/logo-192.png 2x',width:'36',height:'36',alt:''}),h('span',null,'Finds USA')),dir);document.body.prepend(hd);
   document.body.append(h('footer','rod',h('div',null,'Finds USA'),h('a',{href:'termos.html'},'Termos de compra')));
   const on=()=>hd.classList.toggle('rolou',scrollY>4);addEventListener('scroll',on,{passive:true});on();
 }
