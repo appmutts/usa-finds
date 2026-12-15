@@ -1,6 +1,6 @@
 /* Finds USA - loja. APIs: Supabase Edge Functions. */
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
-const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar';
+const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar',RAS=FN+'rastro';
 const RETIRADA='Retirada em Sorocaba a partir de 28/12. A partir dessa data também teremos opções de envio.';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
@@ -94,7 +94,10 @@ function chrome(tipo){
     :h('button',{class:'ib',type:'button','aria-label':'Voltar',onclick:voltar},ico('back'));
   const dir=h('a',{class:'ib',href:'carrinho.html','aria-label':'Sacola'},ico('bag'),h('b',{id:'uf-n',hidden:true}));
   hd.append(esq,h('a',{class:'logo',href:'./'},h('img',{src:'img/marca/logo-96.png',srcset:'img/marca/logo-96.png 1x,img/marca/logo-192.png 2x',width:'36',height:'36',alt:''}),h('span',null,'Finds USA')),dir);document.body.prepend(hd);
-  document.body.append(h('footer','rod',h('div',null,'Finds USA'),h('a',{href:'termos.html'},'Termos de compra')));
+  document.body.append(h('footer','rod',h('div',null,'Finds USA'),h('a',{href:'termos.html'},'Termos de compra'),
+    h('p','priv','Registramos as páginas e produtos que você vê, sem dados pessoais, para melhorar a loja. ',h('a',{href:'termos.html#privacidade'},'Saiba mais')),
+    RS.interno?h('p','priv','Modo interno: navegação não registrada.'):null));
+  rastroPagina(tipo);
   const on=()=>hd.classList.toggle('rolou',scrollY>4);addEventListener('scroll',on,{passive:true});on();
 }
 function pinta(){
@@ -118,8 +121,52 @@ function iniciaCarrinho(tipo){
   clearInterval(tick);tick=setInterval(()=>{if(ESTADO.itens.length&&restante()<=0)atualiza();else pinta()},1000);
 }
 async function reservarN(p,n,extra){
-  for(let k=0;k<n;k++){const j=await cart('reservar',p.id,extra);if(!j.ok)return {ok:false,feitos:k,erro:j.erro}}
-  await atualiza();return {ok:true,feitos:n}}
+  const reg=k=>{if(k&&!p.mudo)rastro('sacola_add',{produto_slug:p.slug,extra:{qtd:k}})};
+  for(let k=0;k<n;k++){const j=await cart('reservar',p.id,extra);if(!j.ok){reg(k);return {ok:false,feitos:k,erro:j.erro}}}
+  reg(n);await atualiza();return {ok:true,feitos:n}}
+
+/* ---------- rastro de visitas (proprio; sem dados pessoais, nada digitado, sem IP) ---------- */
+const RS={q:[],on:false,off:false},SL=s=>String(s||'').toLowerCase().replace(/[^a-z0-9-]/g,'').slice(0,100),TX=s=>String(s).replace(/[^\p{L}\p{N} ,._\/\-·]/gu,'').slice(0,60);
+let SLUG_ATUAL=null;
+try{const i=new URLSearchParams(location.search).get('interno');
+  if(i==='1')localStorage.setItem('uf_interno','1');else if(i==='0')localStorage.removeItem('uf_interno');
+  RS.interno=localStorage.getItem('uf_interno')==='1'}catch(e){}
+RS.off=!!RS.interno||navigator.doNotTrack==='1'||navigator.globalPrivacyControl===true;
+function rastro(tipo,o){if(RS.off)return;try{o=o||{};const e={tipo,t:Date.now(),v:carrinhoId()};
+  if(o.pagina)e.pagina=o.pagina;const sl=SL(o.produto_slug);if(/^[a-z0-9]/.test(sl))e.produto_slug=sl;const c=SL(o.cor);if(/^[a-z0-9]/.test(c))e.cor=c;
+  if(o.origem)e.origem=o.origem;if(o.aparelho)e.aparelho=o.aparelho;
+  if(o.extra){const x={};for(const k in o.extra){const v=o.extra[k];if(typeof v==='number')x[k]=v;else if(typeof v==='string'&&TX(v))x[k]=TX(v)}e.extra=x}
+  if(RS.q.length>=60)RS.q.shift();RS.q.push(e)}catch(x){}}
+function rsSessao(){try{let s=sessionStorage.getItem('uf_sessao');if(!s){s=crypto.randomUUID();sessionStorage.setItem('uf_sessao',s)}return s}catch(e){return null}}
+function rastroEnvia(){if(!RS.on||!RS.q.length)return;
+  try{const sessao=rsSessao(),por=new Map(),agora=Date.now();
+    for(const e of RS.q.splice(0)){if(!por.has(e.v))por.set(e.v,[]);por.get(e.v).push(e)}
+    for(const [v,es] of por)for(let i=0;i<es.length;i+=20){
+      const eventos=es.slice(i,i+20).map(e=>{const r=Object.assign({},e);delete r.v;delete r.t;r.dt=Math.max(0,Math.min(600000,agora-e.t));return r});
+      const corpo=JSON.stringify({visitante:v,sessao,eventos});let ok=false;
+      try{ok=!!(navigator.sendBeacon&&navigator.sendBeacon(RAS,new Blob([corpo],{type:'text/plain;charset=UTF-8'})))}catch(x){}
+      if(!ok)try{fetch(RAS,{method:'POST',body:corpo,keepalive:true,headers:{'content-type':'text/plain;charset=UTF-8'}}).catch(()=>{})}catch(x){}}}catch(x){}}
+function origemDe(){const ua=navigator.userAgent,sp=new URLSearchParams(location.search),san=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 _.\/-]/g,'').slice(0,40);
+  const us=san(sp.get('utm_source')),um=san(sp.get('utm_medium'));if(us)return um?us+'/'+um:us;
+  let host='';try{host=new URL(document.referrer).hostname.replace(/^www\./,'')}catch(e){}
+  if(host&&host!==location.hostname.replace(/^www\./,'')){
+    if(/instagram\.com$/.test(host))return 'Instagram';if(/(^|\.)facebook\.com$|(^|\.)fb\.(com|me)$/.test(host))return 'Facebook';
+    if(/(^|\.)wa\.me$|whatsapp\.com$/.test(host))return 'WhatsApp';if(/(^|\.)google\./.test(host))return 'Google';return san(host)||'Direto/link'}
+  return /Instagram/.test(ua)?'Instagram':/FBAN|FBAV/.test(ua)?'Facebook':'Direto/link'}
+function aparelhoDe(){const ua=navigator.userAgent,t=navigator.maxTouchPoints||0,ipad=/iPad/.test(ua)||(/Macintosh/.test(ua)&&t>1);
+  const tipo=ipad||/Tablet/.test(ua)||(/Android/.test(ua)&&!/Mobile/.test(ua))?'tablet':/Mobi|iPhone|Android/.test(ua)?'celular':'computador';
+  const so=ipad||/iPhone|iPod/.test(ua)?'iOS':/Android/.test(ua)?'Android':/Macintosh/.test(ua)?'Mac':/Windows/.test(ua)?'Windows':'outro';
+  const nv=/Instagram/.test(ua)?'Instagram':/FBAN|FBAV/.test(ua)?'Facebook':/CriOS|Chrome\//.test(ua)&&!/Edg|OPR/.test(ua)?'Chrome':/Safari\//.test(ua)&&!/Chrome|CriOS|Edg|OPR/.test(ua)?'Safari':'outro';
+  return tipo+'/'+so+'/'+nv}
+function rastroPagina(tipo){try{
+  if(!sessionStorage.getItem('uf_vis')){sessionStorage.setItem('uf_vis','1');const sp=new URLSearchParams(location.search);
+    rastro('visita',{origem:origemDe(),aparelho:aparelhoDe(),extra:(sp.get('igshid')||sp.get('fbclid'))?{ig:1}:null})}
+  const p=SL(new URLSearchParams(location.search).get('p'));
+  rastro('pagina',{pagina:location.pathname.replace(/[^A-Za-z0-9._\-\/]/g,'').slice(0,80)+(tipo==='produto'&&p?'?p='+p:'')})}catch(e){}}
+function rastroArma(){const go=()=>{RS.on=true;rastroEnvia();setInterval(rastroEnvia,5000);setInterval(()=>{if(!document.hidden)rastro('ping')},60000)};
+  window.requestIdleCallback?requestIdleCallback(go,{timeout:3000}):setTimeout(go,1500)}
+if(document.readyState==='complete')rastroArma();else addEventListener('load',rastroArma,{once:true});
+document.addEventListener('visibilitychange',()=>{if(document.hidden)rastroEnvia()});addEventListener('pagehide',rastroEnvia);
 
 /* ---------- folha inferior ---------- */
 function folha(titulo,corpo,pe){
@@ -216,6 +263,7 @@ function abreFiltros(ps,F,aplicar){
 }
 
 function abrePedir(){
+  rastro('pedir_abriu');
   const f=h('form',{class:'f',novalidate:true}),m=h('div','msg',{role:'alert'});
   const ma=campo(f,'Marca','marca',80),pr=campo(f,'Nome do produto','produto',120),
     lk=campo(f,'Link do produto (opcional)','link',300,i=>{i.type='url';i.inputMode='url';i.placeholder='https://'}),
@@ -261,8 +309,8 @@ async function home(){
     if(!r.length){lista.append(h('div','vazio','Nenhum produto encontrado.',h('div',null,h('button',{class:'bt sec',type:'button',onclick:()=>{Object.assign(F,F0());bi.value='';desenha()}},'Limpar busca e filtros'))));return}
     const g=h('div','grade');for(const p of r)g.append(card(p,recarrega));lista.append(g)}
   async function recarrega(){try{const ps=await get();if(ps){PS=agrupa(ps);desenha()}}catch(e){}}
-  bi.oninput=()=>{F.q=bi.value;desenha()};bx.onclick=()=>{bi.value='';F.q='';desenha();bi.focus()};
-  fb.onclick=()=>abreFiltros(PS,F,T=>{Object.assign(F,T);desenha()});
+  let buscou=false;bi.oninput=()=>{if(!buscou&&bi.value){buscou=true;rastro('busca')}F.q=bi.value;desenha()};bx.onclick=()=>{bi.value='';F.q='';desenha();bi.focus()};
+  fb.onclick=()=>abreFiltros(PS,F,T=>{Object.assign(F,T);rastro('filtro',{extra:{marca:[...T.marcas].join(','),categoria:[...T.cats].join(','),ordem:T.ordem,fav:T.fav?1:0}});desenha()});
   window.__favMudou=()=>{if(F.fav)desenha()};
   lista.append(h('div','vazio','Carregando...'));
   try{await pronto();PS=await get();if(!PS)throw 0;PS=agrupa(PS);desenha()}catch(e){lista.textContent='';lista.append(h('div','vazio','Não foi possível carregar os produtos.'))}
@@ -272,6 +320,7 @@ async function home(){
 
 /* ---------- tela cheia com zoom ---------- */
 function lightbox(imgs,i){
+  rastro('foto',{produto_slug:SLUG_ATUAL});
   const prev=document.activeElement;
   const lb=h('div',{class:'lb',role:'dialog','aria-modal':'true','aria-label':'Foto ampliada'}),img=h('img',{src:imgs[i],alt:''});
   let s=1,x=0,y=0;const ps=new Map();let d0=0,s0=1,tap=0,tx=0,ty=0,mv=false;
@@ -302,6 +351,7 @@ function partes(p){
   const desc=ls.filter(l=>!/^origem:/i.test(l)&&!/^retirada/i.test(l)).join('\n');
   return {origem,desc}}
 function encomendar(p){
+  rastro('encomendar_abriu',{produto_slug:p.slug});
   const f=h('form',{class:'f',novalidate:true}),m=h('div','msg',{role:'alert'});
   f.append(h('p',{style:'margin:0 0 14px;color:#424245;line-height:1.5'},'Não temos este produto agora. Deixe seu WhatsApp e avisamos se ele voltar. Não é uma promessa de recompra.'));
   const n=campo(f,'Nome','nome',80,i=>{i.autocomplete='name'}),t=campo(f,'WhatsApp com DDD','telefone',20,i=>{i.type='tel';i.inputMode='tel';i.autocomplete='tel';i.placeholder='(11) 99999-9999'});
@@ -324,7 +374,7 @@ function encomendar(p){
 }
 async function produto(){
   chrome('produto');const R=$('r');iniciaCarrinho('produto');
-  const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug;
+  const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null;
   const carregaG=async()=>{const ps=await get(),vs=(ps||[]).filter(x=>x.grp===GRP);if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
   const carrega=async()=>{if(!slug)return false;
     if(GRP)return carregaG();
@@ -338,6 +388,7 @@ async function produto(){
     const sy=window.scrollY;
     clearInterval(rel);clearInterval(poll);R.className='';R.textContent='';
     document.title=p.nome+' | Finds USA';
+    if(p.slug!==ultSlug){rastro(ultSlug==null?'produto':'cor',{produto_slug:p.slug,cor:GRP?p.slug.slice(GRP.length+GM.length):null});ultSlug=p.slug;SLUG_ATUAL=p.slug}
     const og=(k,v)=>{const e=document.querySelector('meta[property="'+k+'"]');if(e)e.setAttribute('content',v)};
     og('og:title',p.nome+' | Finds USA');og('og:url','https://findsusa.com.br/produto.html?p='+encodeURIComponent(p.slug));
     const tw=document.querySelector('meta[name="twitter:title"]');if(tw)tw.setAttribute('content',p.nome+' | Finds USA');
@@ -476,12 +527,12 @@ async function sacola(){
       st.append(mn,h('span',null,i.quantidade),pl);
       const rm=h('button',{class:'rb',type:'button','aria-label':'Remover '+i.nome},ico('trash'));
       const wrap=h('div',null);
-      pl.onclick=async()=>{pl.disabled=mn.disabled=true;const j=await reservarN({id:i.produto_id},1);if(!j.ok)toast(msgErro(j.erro));await desenha()};
+      pl.onclick=async()=>{pl.disabled=mn.disabled=true;const j=await reservarN({id:i.produto_id,slug:i.slug},1);if(!j.ok)toast(msgErro(j.erro));await desenha()};
       mn.onclick=async()=>{pl.disabled=mn.disabled=rm.disabled=true;
         /* a funcao carrinho so remove a linha inteira: remove e reserva de novo (quantidade-1) */
-        await cart('remover',i.produto_id);const j=await reservarN({id:i.produto_id},i.quantidade-1);
+        rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:1}});await cart('remover',i.produto_id);const j=await reservarN({id:i.produto_id,mudo:true},i.quantidade-1);
         if(!j.ok)toast('Não foi possível manter a unidade. Ela pode ter sido reservada por outra pessoa.');await desenha()};
-      rm.onclick=async()=>{rm.disabled=true;await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();toast('Produto removido da sacola.')};
+      rm.onclick=async()=>{rm.disabled=true;rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:i.quantidade}});await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();toast('Produto removido da sacola.')};
       wrap.append(h('div','nome',mc.exib),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
       s1.append(h('div','item',h('a',{href:'produto.html?p='+encodeURIComponent(i.slug)},foto(i.imagem,i.nome,i.slug)),wrap))}
     /* ilustrativo desativado (PDF): calcular entrega */
@@ -533,6 +584,7 @@ async function sacola(){
       let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
       const err=valida(d);if(err){m.textContent='Confira o campo: '+ROT[err].replace(' (opcional)','')+'.';const el=f.elements[err];if(el)el.focus();return}
       localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;
+      rastro('pagar',{extra:{n:qtdTotal(),total:ESTADO.total}});
       pagar.classList.add('carregando');pagar.disabled=true;
       try{const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carrinho_id:carrinhoId(),comprador:d,aceite_termos:true,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
         const j=await x.json();
@@ -549,4 +601,7 @@ async function sacola(){
 
 function termos(){
   chrome('termos');const R=$('r');R.className='pg';R.textContent='';
-  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.','Retirada a partir de 28/12.'].map(t=>h('li',null,ico('check',20),h('span',null,t)))))}
+  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.','Retirada a partir de 28/12.'].map(t=>h('li',null,ico('check',20),h('span',null,t)))),
+    h('h2',{id:'privacidade',class:'priv-t'},'Privacidade'),
+    h('div','priv-c',...['Registramos, sem identificar você, as páginas e os produtos que abre, as cores que toca, o que coloca e tira da sacola, de onde você chegou (por exemplo, um link do Instagram) e o tipo de aparelho (celular, sistema e navegador).','Não registramos o que você digita (nome, WhatsApp, CEP, busca) nem o seu endereço de IP.','Usamos isso só para entender o que interessa e melhorar a loja.','Os dados ficam no nosso servidor, só a equipe vê e eles são apagados após 90 dias.','Nome, WhatsApp e endereço só são guardados quando você faz um pedido ou uma encomenda, para atender esse pedido.'].map(t=>h('p',null,t))));
+  if(location.hash==='#privacidade'){const e=$('privacidade');e&&e.scrollIntoView()}}

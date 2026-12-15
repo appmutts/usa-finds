@@ -238,3 +238,5 @@ label.aceite a{color:var(--ink);text-decoration:underline;text-underline-offset:
 ul.termos{list-style:none;margin:16px 0;padding:0;max-width:560px}
 ul.termos li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-bottom:1px solid var(--line);font-size:16px}
 ul.termos li svg{flex:none;color:var(--verde);margin-top:2px}
+footer.rod .priv{margin:10px auto 0;max-width:340px;font-size:11px;line-height:1.4;color:var(--mut);opacity:.85}
+.priv-t{font-size:20px;margin:28px 0 10px}.priv-c p{margin:0 0 10px;color:#424245;line-height:1.5;font-size:15px}
