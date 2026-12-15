@@ -434,8 +434,8 @@ async function produto(){
       const mover=d=>tr.scrollBy({left:d*pas(),behavior:'smooth'});
       gal.append(h('button',{class:'rb seta e',type:'button','aria-label':'Foto anterior',onclick:()=>mover(-1)},ico('chevl')),h('button',{class:'rb seta d',type:'button','aria-label':'Próxima foto',onclick:()=>mover(1)},ico('chevr')));
       let t=0,anim=false;
-      const fim=()=>{const k=Math.max(0,Math.min(imgs.length-1,Math.round(tr.scrollLeft/pas())));
-        if(!anim&&GM2&&SL[k].vi!==idxAt){const v=GV[SL[k].vi];cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(k);return}anim=false};
+      const fim=()=>{if(!tr.isConnected)return;const k=Math.max(0,Math.min(imgs.length-1,Math.round(tr.scrollLeft/pas())));
+        if(!anim&&GM2&&SL[k]&&SL[k].vi!==idxAt){const v=GV[SL[k].vi];cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(k);return}anim=false};
       tr.onscroll=()=>{const k=Math.round(tr.scrollLeft/pas());kAt=k;[...pt.children].forEach((e,j)=>e.className=j===k?'on':'');
         if(GM2){clearTimeout(t);t=setTimeout(fim,140)}};
       tr._anim=()=>{anim=true}}
