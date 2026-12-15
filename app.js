@@ -39,14 +39,14 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
   if(url)f.append(h('img',{src:url,alt:alt||'',loading:'lazy'}));else{f.classList.add('vazia');f.append('Foto em breve')}return f}
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
-const MARCAS=['Lacoste','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds'];
+const MARCAS=['Lacoste','Kate Spade','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds'];
 const CAT={'garrafa-owala':'Casa','gucci-flora':'Perfumes','good-girl':'Perfumes','olaplex-3-7':'Cabelo','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 function enriquece(p,i){
   const n=norm(p.nome);p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
   let c=p.nome;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
   c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:p.nome;
-  p.cat=CAT[p.slug]||'Outros';p.ord=i;return p}
+  p.cat=CAT[p.slug]||(p.slug.startsWith('kate-spade-')?'Bolsas':'Outros');p.ord=i;return p}
 
 /* ---------- favoritos ---------- */
 const favs=()=>{try{return new Set(JSON.parse(localStorage.getItem('uf_fav')||'[]'))}catch(e){return new Set()}};
