@@ -146,9 +146,11 @@ function rastroEnvia(){if(!RS.on||!RS.q.length)return;
       const corpo=JSON.stringify({visitante:v,sessao,eventos});let ok=false;
       try{ok=!!(navigator.sendBeacon&&navigator.sendBeacon(RAS,new Blob([corpo],{type:'text/plain;charset=UTF-8'})))}catch(x){}
       if(!ok)try{fetch(RAS,{method:'POST',body:corpo,keepalive:true,headers:{'content-type':'text/plain;charset=UTF-8'}}).catch(()=>{})}catch(x){}}}catch(x){}}
+/* 'ref' = host de origem repassado pelas paginas de previa /p/<slug>/ (o redirecionamento perde o referrer); lido e removido da barra */
+const REF=(()=>{try{const u=new URL(location.href),r=u.searchParams.get('ref');if(r===null)return '';u.searchParams.delete('ref');history.replaceState(history.state,'',u.pathname+u.search+u.hash);return r.toLowerCase().replace(/[^a-z0-9.-]/g,'').slice(0,60)}catch(e){return ''}})();
 function origemDe(){const ua=navigator.userAgent,sp=new URLSearchParams(location.search),san=s=>String(s||'').toLowerCase().replace(/[^a-z0-9 _.\/-]/g,'').slice(0,40);
   const us=san(sp.get('utm_source')),um=san(sp.get('utm_medium'));if(us)return um?us+'/'+um:us;
-  let host='';try{host=new URL(document.referrer).hostname.replace(/^www\./,'')}catch(e){}
+  let host=REF.replace(/^www\./,'');if(!host)try{host=new URL(document.referrer).hostname.replace(/^www\./,'')}catch(e){}
   if(host&&host!==location.hostname.replace(/^www\./,'')){
     if(/instagram\.com$/.test(host))return 'Instagram';if(/(^|\.)facebook\.com$|(^|\.)fb\.(com|me)$/.test(host))return 'Facebook';
     if(/(^|\.)wa\.me$|whatsapp\.com$/.test(host))return 'WhatsApp';if(/(^|\.)google\./.test(host))return 'Google';return san(host)||'Direto/link'}
