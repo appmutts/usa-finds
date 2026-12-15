@@ -42,6 +42,8 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
 const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE'];
 const CAT={'garrafa-owala':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
+const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
+const ordCor=vs=>{const i=v=>{const k=ORDEM_COR.indexOf(v.slug);return k<0?1e9:k};return vs.slice().sort((a,b)=>i(a)-i(b))};
 const grupoDe=s=>{const i=s.indexOf(GM);return i>0?s.slice(0,i):null};
 function enriquece(p,i){
   const nv=/^Novidade \u00b7 /.test(p.nome),nm=nv?p.nome.slice(11):p.nome,n=norm(nm);p.nov=nv;p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
@@ -55,7 +57,7 @@ function enriquece(p,i){
 function agrupa(ps){const out=[],G=new Map();
   for(const p of ps){if(!p.grp){out.push(p);continue}
     let g=G.get(p.grp);if(!g){g={vs:[]};G.set(p.grp,g);out.push(g)}g.vs.push(p)}
-  return out.map(g=>{if(!g.vs)return g;const vs=g.vs,a=vs.find(v=>v.disponivel>0)||vs[0],k=a.nome.lastIndexOf(' \u00b7 ');
+  return out.map(g=>{if(!g.vs)return g;const vs=ordCor(g.vs),a=vs.find(v=>v.disponivel>0)||vs[0],k=a.nome.lastIndexOf(' \u00b7 ');
     const b=enriquece({nome:k>0?a.nome.slice(0,k):a.nome,slug:a.grp},a.ord),soma=f=>vs.reduce((x,v)=>x+v[f],0);
     return Object.assign(b,{vs,id:a.id,imagens:a.imagens,slug:a.grp,preco_centavos:Math.min(...vs.map(v=>v.preco_centavos)),disponivel:soma('disponivel'),estoque:soma('estoque'),libera_em:null,busca:vs.map(v=>v.cor).join(' '),ord:Math.max(...vs.map(v=>v.ord))})})}
 
@@ -398,7 +400,7 @@ function encomendar(p){
 async function produto(){
   chrome('produto');const R=$('r');iniciaCarrinho('produto');
   const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null,kAt=0;
-  const carregaG=async()=>{const ps=await get(),vs=(ps||[]).filter(x=>x.grp===GRP);if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
+  const carregaG=async()=>{const ps=await get(),vs=ordCor((ps||[]).filter(x=>x.grp===GRP));if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
   const carrega=async()=>{if(!slug)return false;
     if(GRP)return carregaG();
     const g0=grupoDe(slug);if(g0){GRP=g0;return carregaG()}
