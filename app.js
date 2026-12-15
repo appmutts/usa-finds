@@ -397,7 +397,7 @@ function encomendar(p){
 }
 async function produto(){
   chrome('produto');const R=$('r');iniciaCarrinho('produto');
-  const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null;
+  const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null,kAt=0;
   const carregaG=async()=>{const ps=await get(),vs=(ps||[]).filter(x=>x.grp===GRP);if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
   const carrega=async()=>{if(!slug)return false;
     if(GRP)return carregaG();
@@ -417,22 +417,24 @@ async function produto(){
     const tw=document.querySelector('meta[name="twitter:title"]');if(tw)tw.setAttribute('content',p.nome+' | Finds USA');
     const GM2=!!(GRP&&GV&&GV.length>1),idxAt=GM2?Math.max(0,GV.findIndex(v=>v.slug===p.slug)):0;
     /* familia de cores: um slide por cor (a 1a foto de cada), na ordem dos chips */
-    const imgs=GM2?GV.map(v=>{const u=(v.imagens||[])[0];return u?qimg(v.slug,u):''}):(p.imagens||[]).map((u,k)=>k?u:qimg(p.slug,u)),ok=p.disponivel>0,esg=p.estoque<=0,vars=Array.isArray(p.variacoes)?p.variacoes:[];
+    const SL=GM2?GV.flatMap((v,vi)=>{const us=v.imagens||[];return us.length?us.map((u,k)=>({vi,u:k?u:qimg(v.slug,u)})):[{vi,u:''}]}):null,at=GM2?Math.max(0,SL.findIndex(x=>x.vi===idxAt)):0;
+    const imgs=GM2?SL.map(x=>x.u):(p.imagens||[]).map((u,k)=>k?u:qimg(p.slug,u)),ok=p.disponivel>0,esg=p.estoque<=0,vars=Array.isArray(p.variacoes)?p.variacoes:[];
     let vsel=null;
     /* galeria */
     const gal=h('div','gal'),tr=h('div','trilho',{tabindex:'0','aria-label':'Fotos do produto'});
-    if(imgs.length)imgs.forEach((u,k)=>{const nm=GM2?GV[k].nome:p.nome+(imgs.length>1?' '+(k+1):'');
+    const pas=()=>tr.children.length>1?tr.children[1].offsetLeft-tr.children[0].offsetLeft:tr.clientWidth;
+    if(imgs.length)imgs.forEach((u,k)=>{const nm=GM2?GV[SL[k].vi].nome+(imgs.length>GV.length?' '+(k+1):''):p.nome+(imgs.length>1?' '+(k+1):'');
       tr.append(u?h('button',{class:'slide',type:'button','aria-label':'Ampliar foto: '+nm,onclick:()=>lightbox(imgs.filter(Boolean),imgs.slice(0,k).filter(Boolean).length)},h('img',{src:u,alt:nm})):h('div','slide vazia','Foto em breve'))});
     else tr.append(h('div','slide vazia','Foto em breve'));
     gal.append(tr,favBtn(GRP?Object.assign({},p,{slug:GRP}):p));
     if(imgs.length>1){
       const pt=h('div','pontos');imgs.forEach((_,k)=>pt.append(h('i',k?'':'on')));gal.append(pt);
-      const mover=d=>tr.scrollBy({left:d*tr.clientWidth,behavior:'smooth'});
+      const mover=d=>tr.scrollBy({left:d*pas(),behavior:'smooth'});
       gal.append(h('button',{class:'rb seta e',type:'button','aria-label':'Foto anterior',onclick:()=>mover(-1)},ico('chevl')),h('button',{class:'rb seta d',type:'button','aria-label':'Próxima foto',onclick:()=>mover(1)},ico('chevr')));
       let t=0,anim=false;
-      const fim=()=>{const k=Math.max(0,Math.min(imgs.length-1,Math.round(tr.scrollLeft/tr.clientWidth)));
-        if(!anim&&GM2&&k!==idxAt){const v=GV[k];cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(k);return}anim=false};
-      tr.onscroll=()=>{const k=Math.round(tr.scrollLeft/tr.clientWidth);[...pt.children].forEach((e,j)=>e.className=j===k?'on':'');
+      const fim=()=>{const k=Math.max(0,Math.min(imgs.length-1,Math.round(tr.scrollLeft/pas())));
+        if(!anim&&GM2&&SL[k].vi!==idxAt){const v=GV[SL[k].vi];cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(k);return}anim=false};
+      tr.onscroll=()=>{const k=Math.round(tr.scrollLeft/pas());kAt=k;[...pt.children].forEach((e,j)=>e.className=j===k?'on':'');
         if(GM2){clearTimeout(t);t=setTimeout(fim,140)}};
       tr._anim=()=>{anim=true}}
     /* info */
@@ -454,7 +456,7 @@ async function produto(){
     if(GRP&&GV.length>1){const w=h('div','vars',h('h3',null,'Cor')),cs=h('div','chips');
       for(const v of GV){const on=v.slug===p.slug,dis=!(v.disponivel>0)&&!meu(v)&&!on;
         const c=h('button',{class:'chip',type:'button','aria-pressed':on,'aria-label':'Cor '+v.cor,disabled:dis},v.cor+(v.estoque<=0?' \u00b7 esgotada':(v.disponivel<=0&&!meu(v)?' \u00b7 reservada':'')));
-        c.setAttribute('aria-pressed',String(on));c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(idxAt)};cs.append(c)}
+        c.setAttribute('aria-pressed',String(on));c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(kAt)};cs.append(c)}
       w.append(cs);d.append(w)}
     /* status */
     const tag=tagIndisp(p),mq=minhaQtd(p);
@@ -497,9 +499,9 @@ async function produto(){
     d.append(m,h('p','nota-tr','Sem troca ou devolução. ',h('a',{href:'termos.html'},'Veja os termos.')),h('div','espaco'),ac);
     if(!ac.parentNode)d.append(ac);
     R.append(h('div','prod',gal,d));
-    if(GM2){tr.setAttribute('aria-label','Fotos por cor: deslize para trocar de cor');const W=tr.clientWidth;
-      tr.scrollLeft=(from!=null?from:idxAt)*W;
-      if(from!=null&&from!==idxAt&&tr._anim){tr._anim();requestAnimationFrame(()=>tr.scrollTo({left:idxAt*W,behavior:'smooth'}))}
+    if(GM2){tr.setAttribute('aria-label','Fotos por cor: deslize para trocar de cor');const W=pas();
+      const alvo=(from!=null&&SL[from]&&SL[from].vi===idxAt)?from:at;kAt=alvo;tr.scrollLeft=(from!=null?from:at)*W;
+      if(from!=null&&from!==alvo&&tr._anim){tr._anim();requestAnimationFrame(()=>tr.scrollTo({left:alvo*W,behavior:'smooth'}))}
       if(from!=null&&sy>0)window.scrollTo(0,sy)}
     document.body.classList.add('tem-barra');
   }
