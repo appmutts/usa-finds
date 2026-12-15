@@ -379,7 +379,7 @@ async function produto(){
     if(GRP&&GV.length>1){const w=h('div','vars',h('h3',null,'Cor')),cs=h('div','chips');
       for(const v of GV){const on=v.slug===p.slug,dis=!(v.disponivel>0)&&!meu(v)&&!on;
         const c=h('button',{class:'chip',type:'button','aria-pressed':on,'aria-label':'Cor '+v.cor,disabled:dis},v.cor+(v.estoque<=0?' \u00b7 esgotada':(v.disponivel<=0&&!meu(v)?' \u00b7 reservada':'')));
-        c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(idxAt)};cs.append(c)}
+        c.setAttribute('aria-pressed',String(on));c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(idxAt)};cs.append(c)}
       w.append(cs);d.append(w)}
     /* status */
     const tag=tagIndisp(p),mq=minhaQtd(p);
