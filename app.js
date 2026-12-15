@@ -44,10 +44,10 @@ const CAT={'garrafa-owala':'Casa','gucci-flora':'Perfumes','good-girl':'Perfumes
 const GM='-cor-';
 const grupoDe=s=>{const i=s.indexOf(GM);return i>0?s.slice(0,i):null};
 function enriquece(p,i){
-  const n=norm(p.nome);p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
-  let c=p.nome;
+  const nv=/^Novidade \u00b7 /.test(p.nome),nm=nv?p.nome.slice(11):p.nome,n=norm(nm);p.nov=nv;p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
+  let c=nm;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
-  c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:p.nome;p.exib=p.marca&&p.curto!==p.nome?p.marca+' '+p.curto:p.curto;
+  c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:nm;p.exib=p.marca&&p.curto!==nm?p.marca+' '+p.curto:p.curto;if(nv)p.exib='Novidade \u00b7 '+p.exib;
   p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-'))?'Beleza':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
