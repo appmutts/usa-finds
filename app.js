@@ -47,7 +47,7 @@ function enriquece(p,i){
   const n=norm(p.nome);p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
   let c=p.nome;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
-  c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:p.nome;
+  c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:p.nome;p.exib=p.marca&&p.curto!==p.nome?p.marca+' '+p.curto:p.curto;
   p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-'))?'Bolsas':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
@@ -175,7 +175,7 @@ function card(p,onMudou){
   const l=h('a',{class:'fl',href:lnk(p),'aria-label':p.curto});
   if(p.imagens&&p.imagens[0])l.append(h('img',{src:qimg(p.slug,p.imagens[0],true),alt:'',loading:'lazy'}));else{f.classList.add('vazia');l.append(h('span',{style:'display:flex;height:100%;align-items:center;justify-content:center'},'Foto em breve'))}
   f.append(l);if(t)f.append(h('span','tag',t));f.append(favBtn(p));
-  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('div','marca',p.marca),h('h2','nome',p.curto),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length+' cores')));
+  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('h2','nome',p.exib),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length+' cores')));
   const r=h('button',{class:'rbs',type:'button','aria-label':'Adicionar à sacola',title:'Adicionar à sacola'},ico('bagplus',20));
   if(esg||(!ok&&!minha))r.disabled=true;
   r.onclick=async e=>{e.stopPropagation();e.preventDefault();
@@ -354,7 +354,7 @@ async function produto(){
       tr.onscroll=()=>{const k=Math.round(tr.scrollLeft/tr.clientWidth);[...pt.children].forEach((e,j)=>e.className=j===k?'on':'')}}
     /* info */
     const d=h('div','pd'),preco=h('div','preco',brl(p.preco_centavos));
-    d.append(h('div','marca',p.marca),h('h1',null,p.curto),preco);
+    d.append(h('h1',null,p.exib),preco);
     const est=h('div','est');d.append(est);
     const mx=()=>{const disp=vsel?vsel.disponivel:p.disponivel;return Math.max(0,Math.min(disp,2-minhaQtd(p)))};
     let q=1;
@@ -469,7 +469,7 @@ async function sacola(){
         await cart('remover',i.produto_id);const j=await reservarN({id:i.produto_id},i.quantidade-1);
         if(!j.ok)toast('Não foi possível manter a unidade. Ela pode ter sido reservada por outra pessoa.');await desenha()};
       rm.onclick=async()=>{rm.disabled=true;await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();toast('Produto removido da sacola.')};
-      wrap.append(h('div','marca',mc.marca),h('div','nome',mc.curto),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
+      wrap.append(h('div','nome',mc.exib),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
       s1.append(h('div','item',h('a',{href:'produto.html?p='+encodeURIComponent(i.slug)},foto(i.imagem,i.nome,i.slug)),wrap))}
     /* ilustrativo desativado (PDF): calcular entrega */
     const cp=h('input',{type:'text',placeholder:'Digite seu CEP',disabled:true,'aria-label':'CEP para calcular entrega'});
@@ -509,7 +509,7 @@ async function sacola(){
       h('div','opc off',h('span','r'),'Entrega',h('em',null,'Em breve')),retiraBox(),h('p','nota','Horário a combinar.')));
     const rev=h('div','blk',h('h2',null,'Revise seu pedido'));
     for(const i of ESTADO.itens){const mc=enriquece({nome:i.nome,slug:i.slug},0);
-      rev.append(h('div','item mini',foto(i.imagem,i.nome,i.slug),h('div',null,h('div','nome',mc.curto),h('div','marca',i.quantidade+(i.quantidade===1?' unidade':' unidades')),h('div','preco',brl(i.preco_centavos*i.quantidade)))))}
+      rev.append(h('div','item mini',foto(i.imagem,i.nome,i.slug),h('div',null,h('div','nome',mc.exib),h('div','marca',i.quantidade+(i.quantidade===1?' unidade':' unidades')),h('div','preco',brl(i.preco_centavos*i.quantidade)))))}
     rev.append(...resumoLinhas());
     const ace=h('input',{type:'checkbox',id:'aceite'}),aceL=h('label',{class:'aceite',for:'aceite'},ace,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.'));
     pagar.disabled=true;ace.onchange=()=>{pagar.disabled=!ace.checked;if(ace.checked&&m.textContent==='Marque a caixa para continuar.')m.textContent=''};
