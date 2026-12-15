@@ -250,3 +250,11 @@ footer.rod .priv{margin:10px auto 0;max-width:340px;font-size:11px;line-height:1
 .trilho::-webkit-scrollbar{display:none}
 .trilho .card{flex:0 0 calc(44% - 6px);scroll-snap-align:start}
 @media(min-width:640px){.trilho{scrollbar-width:thin}.trilho::-webkit-scrollbar{display:block;height:6px}.trilho::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.trilho .card{flex:0 0 200px}}
+
+.sec-l{display:flex;align-items:baseline;gap:8px;color:inherit;text-decoration:none;min-height:44px;align-items:center;flex:1}
+.sec-v{color:var(--mut);font-size:14px;text-decoration:none;min-height:44px;display:flex;align-items:center;padding-left:12px;white-space:nowrap}
+.sec-t{align-items:center}
+.cat-cab{margin:0 0 14px}
+.cat-volta{display:inline-flex;align-items:center;min-height:44px;color:inherit;text-decoration:none;font-size:15px;font-weight:600}
+.cat-t{display:flex;align-items:baseline;gap:8px}
+.cat-t h1{font-size:26px;margin:0;letter-spacing:-.01em}
