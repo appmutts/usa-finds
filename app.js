@@ -42,9 +42,11 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
 const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE'];
 const CAT={'garrafa-owala':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
-const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
+const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-glazing-mist-tam-80ml','rhode-glazing-mist-tam-30ml','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
 const ordCor=vs=>{const i=v=>{const k=ORDEM_COR.indexOf(v.slug);return k<0?1e9:k};return vs.slice().sort((a,b)=>i(a)-i(b))};
-const grupoDe=s=>{const i=s.indexOf(GM);return i>0?s.slice(0,i):null};
+const ALIAS={'rhode-glazing-mist-80ml':'rhode-glazing-mist-tam-80ml'};
+const grupoDe=s=>{const m=/-(cor|tam)-/.exec(s);return m&&m.index>0?s.slice(0,m.index):null};
+const tam=p=>/-tam-/.test(p.slug||'');
 function enriquece(p,i){
   const nv=/^Novidade \u00b7 /.test(p.nome),nm=nv?p.nome.slice(11):p.nome,n=norm(nm);p.nov=nv;p.marca=MARCAS.find(m=>n.includes(norm(m)))||'';
   let c=nm;
@@ -226,7 +228,7 @@ function card(p,onMudou){
   const l=h('a',{class:'fl',href:lnk(p),'aria-label':p.curto});
   if(p.imagens&&p.imagens[0])l.append(h('img',{src:qimg(p.slug,p.imagens[0],true),alt:'',loading:'lazy'}));else{f.classList.add('vazia');l.append(h('span',{style:'display:flex;height:100%;align-items:center;justify-content:center'},'Foto em breve'))}
   f.append(l);if(t)f.append(h('span','tag',t));f.append(favBtn(p));
-  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('h2','nome',p.exib),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length+' cores')));
+  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('h2','nome',p.exib),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length+(tam(p.vs[0])?' tamanhos':' cores'))));
   const r=h('button',{class:'rbs',type:'button','aria-label':'Adicionar à sacola',title:'Adicionar à sacola'},ico('bagplus',20));
   if(esg||(!ok&&!minha))r.disabled=true;
   r.onclick=async e=>{e.stopPropagation();e.preventDefault();
@@ -237,7 +239,7 @@ function card(p,onMudou){
     const j=await reservarN(p,1);r.classList.remove('carregando');r.disabled=false;
     if(j.ok){toast('Adicionado à sacola. Reservado por '+fmt(restante())+'.');onMudou()}
     else{toast(msgErro(j.erro));if(j.erro==='reservado'||j.erro==='esgotado')onMudou()}};
-  info.append(h('div','plinha',h('div','preco',brl(p.preco_centavos)),r));
+  info.append(h('div','plinha',h('div','preco',(p.vs&&p.vs.some(v=>v.preco_centavos!==p.preco_centavos)?'a partir de ':'')+brl(p.preco_centavos)),r));
   a.classList.add('clic');a.onclick=e=>{if(e.target.closest('button,a'))return;location.href=lnk(p)};
   a.append(f,info);return a}
 
@@ -399,7 +401,7 @@ function encomendar(p){
 }
 async function produto(){
   chrome('produto');const R=$('r');iniciaCarrinho('produto');
-  const sp=new URLSearchParams(location.search),slug=sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null,kAt=0;
+  const sp=new URLSearchParams(location.search),slug=ALIAS[sp.get('p')]||sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null,kAt=0;
   const carregaG=async()=>{const ps=await get(),vs=ordCor((ps||[]).filter(x=>x.grp===GRP));if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
   const carrega=async()=>{if(!slug)return false;
     if(GRP)return carregaG();
@@ -455,9 +457,9 @@ async function produto(){
       for(const v of vars){const c=h('button',{class:'chip',type:'button','aria-pressed':false,disabled:!(v.disponivel>0)},v.nome);
         c.onclick=()=>{vsel=v;[...cs.children].forEach(x=>x.setAttribute('aria-pressed',x===c));if(v.preco_centavos!=null)preco.textContent=brl(v.preco_centavos);sync()};cs.append(c)}
       w.append(cs);d.append(w)}
-    if(GRP&&GV.length>1){const w=h('div','vars',h('h3',null,'Cor')),cs=h('div','chips');
+    if(GRP&&GV.length>1){const w=h('div','vars',h('h3',null,tam(p)?'Tamanho':'Cor')),cs=h('div','chips');
       for(const v of GV){const on=v.slug===p.slug,dis=!(v.disponivel>0)&&!meu(v)&&!on;
-        const c=h('button',{class:'chip',type:'button','aria-pressed':on,'aria-label':'Cor '+v.cor,disabled:dis},v.cor+(v.estoque<=0?' \u00b7 esgotada':(v.disponivel<=0&&!meu(v)?' \u00b7 reservada':'')));
+        const c=h('button',{class:'chip',type:'button','aria-pressed':on,'aria-label':(tam(v)?'Tamanho ':'Cor ')+v.cor,disabled:dis},v.cor+(v.estoque<=0?(tam(v)?' \u00b7 esgotado':' \u00b7 esgotada'):(v.disponivel<=0&&!meu(v)?' \u00b7 reservada':'')));
         c.setAttribute('aria-pressed',String(on));c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(kAt)};cs.append(c)}
       w.append(cs);d.append(w)}
     /* status */
