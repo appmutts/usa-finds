@@ -574,7 +574,7 @@ async function sacola(){
     /* etapa 2 */
     s2.append(h('h1',null,'Dados e entrega'));
     const f=h('form',{class:'f',id:'fdados',novalidate:true}),m=h('div','msg',{role:'alert'});
-    let dados=salvos(),tentou=false;
+    let dados=salvos(),tentou=false,cepRuim='';
     const pagar=h('button',{class:'bt bloco go',type:'submit',form:'fdados'},...rot('Pagar',ESTADO.total));
     const dadosBloco=h('div'),cepMsg=h('div','msg',{role:'alert'}),endBloco=h('div',null,h('h2',{style:'font-size:20px;margin:24px 0 12px'},'Endereço de entrega'));
     f.append(dadosBloco,endBloco);
@@ -595,8 +595,8 @@ async function sacola(){
     async function viacep(){const cep=f.elements.cep.value.replace(/\D/g,'');if(cep.length!==8)return;
       try{const x=await fetch('https://viacep.com.br/ws/'+cep+'/json/'),j=await x.json();
         if(f.elements.cep.value.replace(/\D/g,'')!==cep)return;
-        if(j.erro){cepMsg.textContent='CEP não encontrado. Confira os números.';return}
-        cepMsg.textContent='';
+        if(j.erro){cepRuim=cep;cepMsg.textContent='CEP não encontrado. Confira os números.';if(tentou)mostraFalta();return}
+        cepRuim='';cepMsg.textContent='';
         if(j.logradouro)f.elements.rua.value=j.logradouro;if(j.bairro)f.elements.bairro.value=j.bairro;
         if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf;
         if(tentou)mostraFalta()}catch(e){}}
@@ -634,10 +634,10 @@ async function sacola(){
       if(d.nome.trim().length<3)fl.push(['nome','nome']);
       if(d.email.trim().length===0||e==='email')fl.push(['e-mail','email']);
       if(d.telefone.replace(/\D/g,'').length===0||e==='telefone')fl.push(['WhatsApp','telefone']);
-      if(modo==='entrega')for(const k of validaEnd(endVals()))fl.push([ROTF[k],k]);
+      if(modo==='entrega'){const ev=endVals(),bad=validaEnd(ev);if(!bad.includes('cep')&&cepRuim&&ev.cep.replace(/\D/g,'')===cepRuim)bad.unshift('cep');for(const k of bad)fl.push([ROTF[k],k])}
       return fl}
     function mostraFalta(){const fl=faltas();falta.textContent=fl.length?'Falta: '+fl.map(x=>x[0]).join(', '):'';return fl}
-    f.addEventListener('input',()=>{if(tentou)mostraFalta()});
+    f.addEventListener('input',()=>{m.textContent='';if(tentou)mostraFalta()});
     aplicaModo();
     s2.append(rev,h('div','pgto',ico('check',20),h('div',null,'Pix ou cartão, na página segura da InfinitePay.')),m,
       h('div','barra-fix',pagar,falta),h('div',{style:'text-align:center;margin-top:8px'},h('button',{class:'link',type:'button',onclick:()=>{location.hash=''}},'Voltar à sacola')),h('div','espaco m'));
