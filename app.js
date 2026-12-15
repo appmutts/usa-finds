@@ -438,6 +438,7 @@ async function produto(){
     /* info */
     const d=h('div','pd'),preco=h('div','preco',brl(p.preco_centavos));
     d.append(h('h1',null,p.exib),preco);
+    d.append(h('div','nota','Retirada em Sorocaba ou entrega (frete combinado pelo WhatsApp)'));
     const est=h('div','est');d.append(est);
     const mx=()=>{const disp=vsel?vsel.disponivel:p.disponivel;return Math.max(0,Math.min(disp,2-minhaQtd(p)))};
     let q=1;
@@ -599,7 +600,7 @@ async function sacola(){
         cepRuim='';cepMsg.textContent='';
         if(j.logradouro)f.elements.rua.value=j.logradouro;if(j.bairro)f.elements.bairro.value=j.bairro;
         if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf;
-        if(tentou)mostraFalta()}catch(e){}}
+        salvaRasc();if(tentou)mostraFalta()}catch(e){}}
     const endVals=()=>{const o={};for(const k of END)o[k]=f.elements[k].value.trim();return o};
     function resumo(){dadosBloco.textContent='';
       const ed=h('button',{class:'link',type:'button'},'Editar'),es=h('button',{class:'link',type:'button'},'Esquecer meus dados');
@@ -619,7 +620,7 @@ async function sacola(){
       endBloco.hidden=modo!=='entrega';
       modoBox.textContent='';modoBox.append(modo==='entrega'?entregaBox():retiraBox());if(modo!=='entrega')modoBox.append(h('p','nota','Horário a combinar.'));
       resL.textContent='';resL.append(...resumoLinhas(modo));if(tentou)mostraFalta()}
-    opR.onclick=()=>{modo='retirada';aplicaModo()};opE.onclick=()=>{modo='entrega';aplicaModo()};
+    opR.onclick=()=>{modo='retirada';aplicaModo();salvaRasc()};opE.onclick=()=>{modo='entrega';aplicaModo();salvaRasc()};
     const radios=h('div',{role:'radiogroup','aria-label':'Como quer receber?'},opR,opE);
     f.insertBefore(h('div','blk',h('h2',null,'Como quer receber?'),radios,modoBox),endBloco);
     const rev=h('div','blk',h('h2',null,'Revise seu pedido'));
@@ -638,6 +639,12 @@ async function sacola(){
       return fl}
     function mostraFalta(){const fl=faltas();falta.textContent=fl.length?'Falta: '+fl.map(x=>x[0]).join(', '):'';return fl}
     f.addEventListener('input',()=>{m.textContent='';if(tentou)mostraFalta()});
+    /* guarda o rascunho no aparelho a cada digitação/saída do campo (nunca o aceite dos termos) */
+    function salvaRasc(){try{
+      if(f.elements.nome){const d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim();localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d}
+      if(f.elements.cep)localStorage.setItem('uf_endereco',JSON.stringify(endVals()));
+      localStorage.setItem('uf_modo',modo)}catch(e){}}
+    f.addEventListener('input',salvaRasc);f.addEventListener('focusout',salvaRasc);
     aplicaModo();
     s2.append(rev,h('div','pgto',ico('check',20),h('div',null,'Pix ou cartão, na página segura da InfinitePay.')),m,
       h('div','barra-fix',pagar,falta),h('div',{style:'text-align:center;margin-top:8px'},h('button',{class:'link',type:'button',onclick:()=>{location.hash=''}},'Voltar à sacola')),h('div','espaco m'));
