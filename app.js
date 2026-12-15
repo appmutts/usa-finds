@@ -40,7 +40,7 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
 const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.'];
-const CAT={'garrafa-owala':'Casa','gucci-flora':'Perfumes','good-girl':'Perfumes','olaplex-3-7':'Cabelo','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
+const CAT={'garrafa-owala':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
 const grupoDe=s=>{const i=s.indexOf(GM);return i>0?s.slice(0,i):null};
 function enriquece(p,i){
@@ -292,6 +292,14 @@ function abrePedir(){
     b.classList.remove('carregando')};
 }
 
+/* home sem busca/filtro: uma secao por categoria, produtos em trilho horizontal; ?c=<slug> rola ate a secao */
+const ORDEM_CAT=['Bolsas','Beleza','Doces','Casa'];
+const catSlug=c=>norm(c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+function secoes(r,onMudou){const by=new Map();for(const p of r){if(!by.has(p.cat))by.set(p.cat,[]);by.get(p.cat).push(p)}
+  const cs=[...ORDEM_CAT.filter(c=>by.has(c)),...[...by.keys()].filter(c=>!ORDEM_CAT.includes(c))],w=h('div','secoes');
+  for(const c of cs){const l=by.get(c),t=h('div','trilho');for(const p of l)t.append(card(p,onMudou));
+    w.append(h('section',{class:'secao',id:'c-'+catSlug(c)},h('div','sec-t',h('h2',null,c),h('span','sec-n',String(l.length))),t))}
+  return w}
 async function home(){
   chrome('home');const R=$('r');iniciaCarrinho('home');
   const F=F0();let PS=[];
@@ -301,7 +309,7 @@ async function home(){
   const fb=h('button',{class:'filtrar',type:'button','aria-haspopup':'dialog'},ico('sliders'),h('span',null,'Filtrar'),h('i',{hidden:true}),ico('chevr',20));
   const ctl=h('div','ctl',busca,fb),lista=h('div',{id:'lista','aria-live':'polite'});
   R.replaceWith(ctl);ctl.after(lista);
-  const pe=h('section','pedir',h('h2',null,'Não achou o que queria?'),h('p',null,'Peça um produto e respondemos pelo WhatsApp.'),h('button',{class:'bt sec',type:'button',onclick:abrePedir},'Peça um produto'));
+  const pe=h('section','pedir',h('h2',null,'Não achou o que queria?'),h('p',null,'Encomende um produto e respondemos pelo WhatsApp.'),h('button',{class:'bt sec',type:'button',onclick:abrePedir},'Encomendar produto'));
   lista.after(pe);
   function desenha(){
     const n=nFiltros(F),bd=fb.querySelector('i');bd.hidden=!n;bd.textContent=n;bx.hidden=!F.q;
@@ -309,13 +317,14 @@ async function home(){
     if(!PS.length){lista.append(h('div','vazio','Em breve, novidades por aqui.'));return}
     const r=filtra(PS,F);
     if(!r.length){lista.append(h('div','vazio','Nenhum produto encontrado.',h('div',null,h('button',{class:'bt sec',type:'button',onclick:()=>{Object.assign(F,F0());bi.value='';desenha()}},'Limpar busca e filtros'))));return}
+    if(!F.q&&!nFiltros(F)){lista.append(secoes(r,recarrega));return}
     const g=h('div','grade');for(const p of r)g.append(card(p,recarrega));lista.append(g)}
   async function recarrega(){try{const ps=await get();if(ps){PS=agrupa(ps);desenha()}}catch(e){}}
   let buscou=false;bi.oninput=()=>{if(!buscou&&bi.value){buscou=true;rastro('busca')}F.q=bi.value;desenha()};bx.onclick=()=>{bi.value='';F.q='';desenha();bi.focus()};
   fb.onclick=()=>abreFiltros(PS,F,T=>{Object.assign(F,T);rastro('filtro',{extra:{marca:[...T.marcas].join(','),categoria:[...T.cats].join(','),ordem:T.ordem,fav:T.fav?1:0}});desenha()});
   window.__favMudou=()=>{if(F.fav)desenha()};
   lista.append(h('div','vazio','Carregando...'));
-  try{await pronto();PS=await get();if(!PS)throw 0;PS=agrupa(PS);desenha()}catch(e){lista.textContent='';lista.append(h('div','vazio','Não foi possível carregar os produtos.'))}
+  try{await pronto();PS=await get();if(!PS)throw 0;PS=agrupa(PS);desenha();try{const c=new URLSearchParams(location.search).get('c'),el=c&&document.getElementById('c-'+catSlug(c));if(el)requestAnimationFrame(()=>el.scrollIntoView())}catch(e){}}catch(e){lista.textContent='';lista.append(h('div','vazio','Não foi possível carregar os produtos.'))}
   addEventListener('uf-expirou',recarrega);
   setInterval(()=>{if(lista.querySelector('.tag')&&!document.hidden)recarrega()},30000);
 }

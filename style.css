@@ -240,3 +240,13 @@ ul.termos li{display:flex;gap:12px;align-items:flex-start;padding:14px 0;border-
 ul.termos li svg{flex:none;color:var(--verde);margin-top:2px}
 footer.rod .priv{margin:10px auto 0;max-width:340px;font-size:11px;line-height:1.4;color:var(--mut);opacity:.85}
 .priv-t{font-size:20px;margin:28px 0 10px}.priv-c p{margin:0 0 10px;color:#424245;line-height:1.5;font-size:15px}
+
+/* home por categoria */
+.secao{margin:0 0 28px;scroll-margin-top:calc(var(--hh) + 8px)}
+.sec-t{display:flex;align-items:baseline;gap:8px;margin:0 0 12px}
+.sec-t h2{font-size:22px;margin:0;letter-spacing:-.01em}
+.sec-n{color:var(--mut);font-size:14px}
+.trilho{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x proximity;scroll-padding:0 16px;-webkit-overflow-scrolling:touch;margin:0 -16px;padding:0 16px 6px;scrollbar-width:none;overscroll-behavior-x:contain}
+.trilho::-webkit-scrollbar{display:none}
+.trilho .card{flex:0 0 calc(44% - 6px);scroll-snap-align:start}
+@media(min-width:640px){.trilho{scrollbar-width:thin}.trilho::-webkit-scrollbar{display:block;height:6px}.trilho::-webkit-scrollbar-thumb{background:var(--line);border-radius:3px}.trilho .card{flex:0 0 200px}}
