@@ -487,7 +487,7 @@ async function produto(){
 }
 
 /* ---------- sacola e dados ---------- */
-const CAMPOS=['nome','email','telefone','cep','rua','numero','bairro','cidade','uf','complemento'];
+const CAMPOS=['nome','email','telefone'];
 const ROT={nome:'Nome completo',email:'E-mail',telefone:'WhatsApp com DDD',cep:'CEP',rua:'Rua',numero:'Número',bairro:'Bairro',cidade:'Cidade',uf:'UF',complemento:'Complemento (opcional)'};
 const salvos=()=>{try{return JSON.parse(localStorage.getItem('uf_comprador')||'null')}catch(e){return null}};
 function valida(d){
@@ -496,9 +496,6 @@ function valida(d){
   if(!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test((d.email||'').trim()))return 'email';
   let t=dig('telefone');if(t.startsWith('55')&&t.length>=12)t=t.slice(2);
   if(!/^[1-9][1-9]9?\d{8}$/.test(t)||(t.length===11&&t[2]!=='9'))return 'telefone';
-  if(dig('cep').length!==8)return 'cep';
-  for(const k of ['rua','numero','bairro','cidade'])if(!(d[k]||'').trim())return k;
-  if(!/^[A-Za-z]{2}$/.test((d.uf||'').trim()))return 'uf';
   return null}
 const retiraBox=()=>h('div','retira',ico('pin',22),h('div',null,RETIRADA));
 const resumoLinhas=()=>[h('div','lns',h('span',null,'Subtotal'),h('span',null,brl(ESTADO.total))),h('div','lns',h('span',null,'Retirada'),h('span',null,'Grátis')),h('div','lns tot',h('span',null,'Total'),h('span',null,brl(ESTADO.total)))];
@@ -554,20 +551,12 @@ async function sacola(){
         const lb=h('label',null,ROT[k]),inp=h('input',{name:k,value:v[k]||'',autocomplete:{nome:'name',email:'email',telefone:'tel',cep:'postal-code',rua:'address-line1',cidade:'address-level2',uf:'address-level1'}[k]||'off'});
         if(k==='telefone'){inp.type='tel';inp.inputMode='tel';inp.placeholder='(11) 99999-9999'}
         if(k==='email')inp.type='email';
-        if(k==='cep'){inp.inputMode='numeric';inp.maxLength=9;inp.placeholder='00000-000';inp.onblur=viacep}
-        if(k==='uf')inp.maxLength=2;
-        lb.append(inp);dadosBloco.append(lb);
-        if(k==='telefone')dadosBloco.append(h('h2',{style:'font-size:20px;margin:24px 0 12px'},'Endereço'))}}
+        lb.append(inp);dadosBloco.append(lb)}}
     function resumo(){dadosBloco.textContent='';
       const ed=h('button',{class:'link',type:'button'},'Editar'),es=h('button',{class:'link',type:'button'},'Esquecer meus dados');
-      ed.onclick=()=>form(dados);es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;rascunho=null;form({})};
+      ed.onclick=()=>{form(dados);atualizaPagar()};es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;rascunho=null;form({});atualizaPagar()};
       dadosBloco.append(h('div','dado',h('b',null,'Seus dados'),h('div',null,dados.nome+' · '+dados.telefone),h('div',null,dados.email),
-        h('div',null,dados.rua+', '+dados.numero+(dados.complemento?' - '+dados.complemento:'')+' - '+dados.bairro),
-        h('div',null,dados.cidade+'/'+dados.uf.toUpperCase()+' - CEP '+dados.cep),h('div',null,ed,es)))}
-    async function viacep(){const cep=f.elements.cep.value.replace(/\D/g,'');if(cep.length!==8)return;
-      try{const x=await fetch('https://viacep.com.br/ws/'+cep+'/json/'),j=await x.json();if(j.erro)return;
-        if(j.logradouro)f.elements.rua.value=j.logradouro;if(j.bairro)f.elements.bairro.value=j.bairro;
-        if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf}catch(e){}}
+        h('div',null,ed,es)))}
     if(dados&&!valida(dados))resumo();else form(rascunho||dados||{});
     s2.append(f);
     s2.append(h('div','blk',h('h2',null,'Como quer receber?'),
@@ -578,9 +567,20 @@ async function sacola(){
       rev.append(h('div','item mini',foto(i.imagem,i.nome,i.slug),h('div',null,h('div','nome',mc.exib),h('div','marca',i.quantidade+(i.quantidade===1?' unidade':' unidades')),h('div','preco',brl(i.preco_centavos*i.quantidade)))))}
     rev.append(...resumoLinhas());
     const ace=h('input',{type:'checkbox',id:'aceite'}),aceL=h('label',{class:'aceite',for:'aceite'},ace,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.'));
-    pagar.disabled=true;ace.onchange=()=>{pagar.disabled=!ace.checked;if(ace.checked&&m.textContent==='Marque a caixa para continuar.')m.textContent=''};
+    const falta=h('div',{class:'nota',id:'falta','aria-live':'polite',style:'text-align:center;margin-top:6px'});
+    function atualizaPagar(){
+      const g=f.elements&&f.elements.nome?f:null,v=k=>g?g.elements[k].value:((dados||{})[k]||'');
+      const d={nome:v('nome'),email:v('email'),telefone:v('telefone')},fl=[],e=valida(d);
+      if(d.nome.trim().length<3)fl.push('nome');
+      if(d.email.trim().length===0||e==='email')fl.push('e-mail');
+      if(d.telefone.replace(/\D/g,'').length===0||e==='telefone')fl.push('WhatsApp');
+      if(!ace.checked)fl.push('aceite dos termos');
+      if(!pagar.classList.contains('carregando'))pagar.disabled=fl.length>0;
+      falta.textContent=fl.length?'Falta: '+fl.join(', '):'';
+      if(!fl.length&&m.textContent==='Marque a caixa para continuar.')m.textContent=''}
+    ace.onchange=atualizaPagar;f.addEventListener('input',atualizaPagar);f.addEventListener('change',atualizaPagar);atualizaPagar();
     s2.append(rev,aceL,h('div','pgto',ico('check',20),h('div',null,'Pix ou cartão, na página segura da InfinitePay.')),m,
-      h('div','barra-fix',pagar),h('div',{style:'text-align:center;margin-top:8px'},h('button',{class:'link',type:'button',onclick:()=>{location.hash=''}},'Voltar à sacola')),h('div','espaco m'));
+      h('div','barra-fix',pagar,falta),h('div',{style:'text-align:center;margin-top:8px'},h('button',{class:'link',type:'button',onclick:()=>{location.hash=''}},'Voltar à sacola')),h('div','espaco m'));
     f.onsubmit=async ev=>{ev.preventDefault();m.textContent='';
       if(!ace.checked){m.textContent='Marque a caixa para continuar.';return}
       let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
@@ -588,7 +588,7 @@ async function sacola(){
       localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;
       rastro('pagar',{extra:{n:qtdTotal(),total:ESTADO.total}});
       pagar.classList.add('carregando');pagar.disabled=true;
-      try{const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carrinho_id:carrinhoId(),comprador:d,aceite_termos:true,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
+      try{const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carrinho_id:carrinhoId(),comprador:{nome:d.nome,email:d.email,telefone:d.telefone,retirada:true},aceite_termos:true,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
         const j=await x.json();
         if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}
           if(j.erro==='termos'){m.textContent='Marque a caixa dos termos para continuar.';pagar.classList.remove('carregando');pagar.disabled=!ace.checked;return}
