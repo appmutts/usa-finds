@@ -1,7 +1,7 @@
 /* Finds USA - loja. APIs: Supabase Edge Functions. */
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
 const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar',RAS=FN+'rastro';
-const RETIRADA='Retirada em Sorocaba a partir de 28/12. A partir dessa data também teremos opções de envio.';
+const RETIRADA='Retirada em Sorocaba a partir de 28/12. Também entregamos: o frete é combinado depois pelo WhatsApp.';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -508,7 +508,9 @@ async function produto(){
 }
 
 /* ---------- sacola e dados ---------- */
-const CAMPOS=['nome','email','telefone'];
+const CAMPOS=['nome','email','telefone'],END=['cep','rua','numero','bairro','cidade','uf','complemento'];
+const UFS='AC AL AP AM BA CE DF ES GO MA MT MS MG PA PB PR PE PI RJ RN RS RO RR SC SP SE TO'.split(' ');
+const ROTF={nome:'nome',email:'e-mail',telefone:'WhatsApp',cep:'CEP',rua:'rua',numero:'número',bairro:'bairro',cidade:'cidade',uf:'UF'};
 const ROT={nome:'Nome completo',email:'E-mail',telefone:'WhatsApp com DDD',cep:'CEP',rua:'Rua',numero:'Número',bairro:'Bairro',cidade:'Cidade',uf:'UF',complemento:'Complemento (opcional)'};
 const salvos=()=>{try{return JSON.parse(localStorage.getItem('uf_comprador')||'null')}catch(e){return null}};
 function valida(d){
@@ -518,8 +520,17 @@ function valida(d){
   let t=dig('telefone');if(t.startsWith('55')&&t.length>=12)t=t.slice(2);
   if(!/^[1-9][1-9]9?\d{8}$/.test(t)||(t.length===11&&t[2]!=='9'))return 'telefone';
   return null}
+const salvosEnd=()=>{try{return JSON.parse(localStorage.getItem('uf_endereco')||'null')}catch(e){return null}};
+/* devolve a lista de campos de endereço inválidos (mesmas regras do servidor) */
+function validaEnd(d){const t=k=>String(d[k]||'').replace(/\p{C}/gu,' ').replace(/\s+/g,' ').trim(),r=[];
+  if(String(d.cep||'').replace(/\D/g,'').length!==8)r.push('cep');
+  if(t('rua').length<2)r.push('rua');if(!t('numero'))r.push('numero');if(t('bairro').length<2)r.push('bairro');if(t('cidade').length<2)r.push('cidade');
+  if(!UFS.includes(t('uf').toUpperCase()))r.push('uf');return r}
 const retiraBox=()=>h('div','retira',ico('pin',22),h('div',null,RETIRADA));
-const resumoLinhas=()=>[h('div','lns',h('span',null,'Subtotal'),h('span',null,brl(ESTADO.total))),h('div','lns',h('span',null,'Retirada'),h('span',null,'Grátis')),h('div','lns tot',h('span',null,'Total'),h('span',null,brl(ESTADO.total)))];
+const entregaBox=()=>h('div','retira',ico('pin',22),h('div',null,'Entrega: você paga agora só os produtos. O frete é combinado depois pelo WhatsApp.'));
+const resumoLinhas=modo=>[h('div','lns',h('span',null,'Subtotal'),h('span',null,brl(ESTADO.total))),
+  ...(modo==='retirada'?[h('div','lns',h('span',null,'Retirada'),h('span',null,'Grátis'))]:modo==='entrega'?[h('div','lns',h('span',null,'Entrega'),h('span',null,'Frete a combinar'))]:[]),
+  h('div','lns tot',h('span',null,modo==='entrega'?'Total dos produtos':'Total'),h('span',null,brl(ESTADO.total)))];
 
 async function sacola(){
   chrome('sacola');const R=$('r');iniciaCarrinho('sacola');document.body.classList.add('tem-barra');
@@ -527,12 +538,13 @@ async function sacola(){
   if(sp.get('obrigado')){
     localStorage.removeItem('uf_carrinho');localStorage.removeItem('uf_exp');
     R.className='pg';R.textContent='';
-    R.append(h('div','ok-tela',h('div','ci',ico('check',44)),h('h1',null,'Pagamento em confirmação'),h('p',null,'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar a retirada em Sorocaba.'),h('a',{class:'bt bloco',href:'./',style:'max-width:360px;margin:0 auto'},'Voltar à loja')));
+    const ent=localStorage.getItem('uf_modo')==='entrega';
+    R.append(h('div','ok-tela',h('div','ci',ico('check',44)),h('h1',null,'Pagamento em confirmação'),h('p',null,ent?'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar o frete e a entrega.':'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar a retirada em Sorocaba.'),h('a',{class:'bt bloco',href:'./',style:'max-width:360px;margin:0 auto'},'Voltar à loja')));
     return}
-  let rascunho=null;
+  let rascunho=null,endRasc=null,modo=localStorage.getItem('uf_modo')==='entrega'?'entrega':'retirada';
   const etapa2=()=>location.hash==='#dados';
   window.__voltar=()=>{if(etapa2())location.hash='';else{if(document.referrer&&document.referrer.startsWith(location.origin)&&history.length>1)history.back();else location.href='./'}};
-  function guarda(){const g=R.querySelector('form.f');if(g&&g.elements.nome){rascunho={};for(const k of CAMPOS)rascunho[k]=g.elements[k].value}}
+  function guarda(){const g=R.querySelector('form.f');if(g&&g.elements.nome){rascunho={};for(const k of CAMPOS)rascunho[k]=g.elements[k].value;if(g.elements.cep){endRasc={};for(const k of END)endRasc[k]=g.elements[k].value}}}
   async function desenha(){
     guarda();await atualiza();R.className='pg';R.textContent='';
     if(!ESTADO.itens.length){R.append(h('div','vazio','Sua sacola está vazia.',h('div',null,h('a',{class:'bt',href:'./',style:'padding:0 28px'},'Ver produtos'))));return}
@@ -555,67 +567,111 @@ async function sacola(){
       rm.onclick=async()=>{rm.disabled=true;rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:i.quantidade}});await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();toast('Produto removido da sacola.')};
       wrap.append(h('div','nome',mc.exib),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
       s1.append(h('div','item',h('a',{href:'produto.html?p='+encodeURIComponent(i.slug)},foto(i.imagem,i.nome,i.slug)),wrap))}
-    /* ilustrativo desativado (PDF): calcular entrega */
-    const cp=h('input',{type:'text',placeholder:'Digite seu CEP',disabled:true,'aria-label':'CEP para calcular entrega'});
-    s1.append(h('div','blk',h('h2',null,'Calcular entrega'),h('div','cep',cp,h('button',{class:'bt neutro',type:'button',disabled:true},'Calcular')),h('p','nota','Cálculo de entrega disponível a partir de 28/12.')),
-      h('div','blk',h('h2',null,'Resumo do pedido'),...resumoLinhas().slice(0,2),h('div','lns tot',h('span',null,'Total'),h('span',null,brl(ESTADO.total))),retiraBox()));
+    s1.append(h('div','blk',h('h2',null,'Entrega ou retirada'),h('p','nota','Na próxima etapa você escolhe retirar em Sorocaba (grátis) ou receber em casa, com o frete combinado depois pelo WhatsApp.')),
+      h('div','blk',h('h2',null,'Resumo do pedido'),...resumoLinhas(''),retiraBox()));
     const fin=h('button',{class:'bt bloco go',type:'button',onclick:()=>{location.hash='dados'}},...rot('Finalizar compra'));
     s1.append(h('div','barra-fix',fin),h('div',{style:'text-align:center;margin-top:8px'},h('a',{class:'link',href:'./'},'Continuar comprando')),h('div','espaco m'));
     /* etapa 2 */
     s2.append(h('h1',null,'Dados e entrega'));
     const f=h('form',{class:'f',id:'fdados',novalidate:true}),m=h('div','msg',{role:'alert'});
-    let dados=salvos();
+    let dados=salvos(),tentou=false;
     const pagar=h('button',{class:'bt bloco go',type:'submit',form:'fdados'},...rot('Pagar',ESTADO.total));
-    const dadosBloco=h('div');f.append(dadosBloco);
+    const dadosBloco=h('div'),cepMsg=h('div','msg',{role:'alert'}),endBloco=h('div',null,h('h2',{style:'font-size:20px;margin:24px 0 12px'},'Endereço de entrega'));
+    f.append(dadosBloco,endBloco);
     function form(v){dadosBloco.textContent='';
       for(const k of CAMPOS){
-        const lb=h('label',null,ROT[k]),inp=h('input',{name:k,value:v[k]||'',autocomplete:{nome:'name',email:'email',telefone:'tel',cep:'postal-code',rua:'address-line1',cidade:'address-level2',uf:'address-level1'}[k]||'off'});
+        const lb=h('label',null,ROT[k]),inp=h('input',{name:k,value:v[k]||'',autocomplete:{nome:'name',email:'email',telefone:'tel'}[k]||'off'});
         if(k==='telefone'){inp.type='tel';inp.inputMode='tel';inp.placeholder='(11) 99999-9999'}
         if(k==='email')inp.type='email';
         lb.append(inp);dadosBloco.append(lb)}}
+    /* campos de endereço (só aparecem na entrega) */
+    const sv=endRasc||salvosEnd()||{},MAXE={cep:9,rua:100,numero:10,bairro:60,cidade:60,uf:2,complemento:60};
+    for(const k of END){
+      const lb=h('label',null,ROT[k]),inp=h('input',{name:k,value:sv[k]||'',maxlength:MAXE[k],autocomplete:{cep:'postal-code',rua:'address-line1',cidade:'address-level2',uf:'address-level1'}[k]||'off'});
+      if(k==='cep'){inp.inputMode='numeric';inp.placeholder='00000-000';inp.onblur=viacep;inp.addEventListener('input',()=>{cepMsg.textContent='';if(inp.value.replace(/\D/g,'').length===8)viacep()})}
+      if(k==='numero')inp.placeholder='Ex.: 1000 (ou s/n)';
+      if(k==='uf'){inp.placeholder='SP';inp.style.textTransform='uppercase'}
+      lb.append(inp);endBloco.append(lb);if(k==='cep')endBloco.append(cepMsg)}
+    async function viacep(){const cep=f.elements.cep.value.replace(/\D/g,'');if(cep.length!==8)return;
+      try{const x=await fetch('https://viacep.com.br/ws/'+cep+'/json/'),j=await x.json();
+        if(f.elements.cep.value.replace(/\D/g,'')!==cep)return;
+        if(j.erro){cepMsg.textContent='CEP não encontrado. Confira os números.';return}
+        cepMsg.textContent='';
+        if(j.logradouro)f.elements.rua.value=j.logradouro;if(j.bairro)f.elements.bairro.value=j.bairro;
+        if(j.localidade)f.elements.cidade.value=j.localidade;if(j.uf)f.elements.uf.value=j.uf;
+        if(tentou)mostraFalta()}catch(e){}}
+    const endVals=()=>{const o={};for(const k of END)o[k]=f.elements[k].value.trim();return o};
     function resumo(){dadosBloco.textContent='';
       const ed=h('button',{class:'link',type:'button'},'Editar'),es=h('button',{class:'link',type:'button'},'Esquecer meus dados');
-      ed.onclick=()=>{form(dados);atualizaPagar()};es.onclick=()=>{localStorage.removeItem('uf_comprador');dados=null;rascunho=null;form({});atualizaPagar()};
+      ed.onclick=()=>{form(dados);mostraFalta()};
+      es.onclick=()=>{localStorage.removeItem('uf_comprador');localStorage.removeItem('uf_endereco');dados=null;rascunho=null;endRasc=null;for(const k of END)f.elements[k].value='';form({});mostraFalta()};
       dadosBloco.append(h('div','dado',h('b',null,'Seus dados'),h('div',null,dados.nome+' · '+dados.telefone),h('div',null,dados.email),
         h('div',null,ed,es)))}
     if(dados&&!valida(dados))resumo();else form(rascunho||dados||{});
     s2.append(f);
-    s2.append(h('div','blk',h('h2',null,'Como quer receber?'),
-      h('div','opc on',h('span','r'),'Retirada',h('em',null,'Grátis')),
-      h('div','opc off',h('span','r'),'Entrega',h('em',null,'Em breve')),retiraBox(),h('p','nota','Horário a combinar.')));
+    /* como receber */
+    const opR=h('button',{type:'button',class:'opc',role:'radio'},h('span','r'),h('span','ot',h('b',null,'Retirada em Sorocaba')),h('em',null,'Grátis')),
+      opE=h('button',{type:'button',class:'opc',role:'radio'},h('span','r'),h('span','ot',h('b',null,'Entrega'),h('small',null,'Frete combinado depois pelo WhatsApp')),h('em',null,'A combinar')),
+      modoBox=h('div'),resL=h('div');
+    function aplicaModo(){
+      opR.className='opc'+(modo==='retirada'?' on':'');opE.className='opc'+(modo==='entrega'?' on':'');
+      opR.setAttribute('aria-checked',modo==='retirada');opE.setAttribute('aria-checked',modo==='entrega');
+      endBloco.hidden=modo!=='entrega';
+      modoBox.textContent='';modoBox.append(modo==='entrega'?entregaBox():retiraBox());if(modo!=='entrega')modoBox.append(h('p','nota','Horário a combinar.'));
+      resL.textContent='';resL.append(...resumoLinhas(modo));if(tentou)mostraFalta()}
+    opR.onclick=()=>{modo='retirada';aplicaModo()};opE.onclick=()=>{modo='entrega';aplicaModo()};
+    const radios=h('div',{role:'radiogroup','aria-label':'Como quer receber?'},opR,opE);
+    s2.append(h('div','blk',h('h2',null,'Como quer receber?'),radios,modoBox));
     const rev=h('div','blk',h('h2',null,'Revise seu pedido'));
     for(const i of ESTADO.itens){const mc=enriquece({nome:i.nome,slug:i.slug},0);
       rev.append(h('div','item mini',foto(i.imagem,i.nome,i.slug),h('div',null,h('div','nome',mc.exib),h('div','marca',i.quantidade+(i.quantidade===1?' unidade':' unidades')),h('div','preco',brl(i.preco_centavos*i.quantidade)))))}
-    rev.append(...resumoLinhas());
-    const ace=h('input',{type:'checkbox',id:'aceite'}),aceL=h('label',{class:'aceite',for:'aceite'},ace,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.'));
+    rev.append(resL);
     const falta=h('div',{class:'nota',id:'falta','aria-live':'polite',style:'text-align:center;margin-top:6px'});
-    function atualizaPagar(){
+    /* o que falta: [rótulo, campo] */
+    function faltas(){
       const g=f.elements&&f.elements.nome?f:null,v=k=>g?g.elements[k].value:((dados||{})[k]||'');
       const d={nome:v('nome'),email:v('email'),telefone:v('telefone')},fl=[],e=valida(d);
-      if(d.nome.trim().length<3)fl.push('nome');
-      if(d.email.trim().length===0||e==='email')fl.push('e-mail');
-      if(d.telefone.replace(/\D/g,'').length===0||e==='telefone')fl.push('WhatsApp');
-      if(!ace.checked)fl.push('aceite dos termos');
-      if(!pagar.classList.contains('carregando'))pagar.disabled=fl.length>0;
-      falta.textContent=fl.length?'Falta: '+fl.join(', '):'';
-      if(!fl.length&&m.textContent==='Marque a caixa para continuar.')m.textContent=''}
-    ace.onchange=atualizaPagar;f.addEventListener('input',atualizaPagar);f.addEventListener('change',atualizaPagar);atualizaPagar();
-    s2.append(rev,aceL,h('div','pgto',ico('check',20),h('div',null,'Pix ou cartão, na página segura da InfinitePay.')),m,
+      if(d.nome.trim().length<3)fl.push(['nome','nome']);
+      if(d.email.trim().length===0||e==='email')fl.push(['e-mail','email']);
+      if(d.telefone.replace(/\D/g,'').length===0||e==='telefone')fl.push(['WhatsApp','telefone']);
+      if(modo==='entrega')for(const k of validaEnd(endVals()))fl.push([ROTF[k],k]);
+      return fl}
+    function mostraFalta(){const fl=faltas();falta.textContent=fl.length?'Falta: '+fl.map(x=>x[0]).join(', '):'';return fl}
+    f.addEventListener('input',()=>{if(tentou)mostraFalta()});
+    aplicaModo();
+    s2.append(rev,h('div','pgto',ico('check',20),h('div',null,'Pix ou cartão, na página segura da InfinitePay.')),m,
       h('div','barra-fix',pagar,falta),h('div',{style:'text-align:center;margin-top:8px'},h('button',{class:'link',type:'button',onclick:()=>{location.hash=''}},'Voltar à sacola')),h('div','espaco m'));
-    f.onsubmit=async ev=>{ev.preventDefault();m.textContent='';
-      if(!ace.checked){m.textContent='Marque a caixa para continuar.';return}
+    /* aviso dos termos: só aqui a cliente aceita */
+    function termosFolha(){
+      const ac=h('input',{type:'checkbox',id:'aceite'}),
+        go=h('button',{class:'bt bloco go',type:'button',disabled:true},...rot('Continuar para o pagamento')),
+        corpo=h('div',null,h('p',{style:'margin:0 0 6px;font-size:15px;color:#424245'},'Os produtos vêm dos EUA, em poucas unidades, e não fazemos troca nem devolução.'+(modo==='entrega'?' O frete é combinado depois pelo WhatsApp.':'')),
+          h('label',{class:'aceite',for:'aceite'},ac,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.')));
+      const fo=folha('Antes de pagar',corpo,[go]);
+      ac.onchange=()=>{go.disabled=!ac.checked};
+      go.onclick=()=>{if(!ac.checked)return;go.disabled=true;go.classList.add('carregando');enviar(fo,go)}}
+    async function enviar(fo,go){
       let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
-      const err=valida(d);if(err){m.textContent='Confira o campo: '+ROT[err].replace(' (opcional)','')+'.';const el=f.elements[err];if(el)el.focus();return}
-      localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;
+      localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;localStorage.setItem('uf_modo',modo);
+      const comp={nome:d.nome,email:d.email,telefone:d.telefone,retirada:modo!=='entrega'};
+      if(modo==='entrega'){const a=endVals();localStorage.setItem('uf_endereco',JSON.stringify(a));Object.assign(comp,a)}
       rastro('pagar',{extra:{n:qtdTotal(),total:ESTADO.total}});
-      pagar.classList.add('carregando');pagar.disabled=true;
-      try{const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carrinho_id:carrinhoId(),comprador:{nome:d.nome,email:d.email,telefone:d.telefone,retirada:true},aceite_termos:true,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
-        const j=await x.json();
-        if(!j.url){if(j.erro==='carrinho_vazio'){desenha();return}
-          if(j.erro==='termos'){m.textContent='Marque a caixa dos termos para continuar.';pagar.classList.remove('carregando');pagar.disabled=!ace.checked;return}
-          if(j.erro==='indisponivel'){m.textContent='Um item acabou de esgotar. Remova-o para continuar.';pagar.classList.remove('carregando');pagar.disabled=false;return}throw 0}
+      const volta=msg=>{fo.fechar();if(msg){m.textContent=msg;m.scrollIntoView({block:'center'})}};
+      try{const x=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({carrinho_id:carrinhoId(),comprador:comp,aceite_termos:true,redirect_url:location.origin+location.pathname.replace(/[^/]*$/,'')+'carrinho.html?obrigado=1'})});
+        const j=await x.json().catch(()=>({}));
+        if(!j.url){fo.fechar();
+          if(j.erro==='carrinho_vazio'){desenha();return}
+          if(j.erro==='indisponivel')return volta('Um item acabou de esgotar. Remova-o para continuar.');
+          if(j.erro==='cep_inexistente')return volta('CEP não encontrado. Confira o CEP do endereço.');
+          if(j.erro==='endereco_invalido')return volta('Não conseguimos validar o endereço. Confira CEP, rua, número e bairro e tente de novo.');
+          if(j.erro==='dados_invalidos'){const el=f.elements[j.campo];if(el)el.focus();return volta('Confira o campo: '+(ROT[j.campo]||'dados').replace(' (opcional)','')+'.')}
+          throw 0}
         location.href=j.url;
-      }catch(e){m.textContent='Não foi possível iniciar o pagamento. Tente novamente.';pagar.classList.remove('carregando');pagar.disabled=false}};
+      }catch(e){volta('Não foi possível iniciar o pagamento. Tente novamente.')}}
+    f.onsubmit=ev=>{ev.preventDefault();m.textContent='';tentou=true;
+      const fl=mostraFalta();
+      if(fl.length){const el=f.elements[fl[0][1]];if(el){el.focus();el.scrollIntoView({block:'center'})}return}
+      termosFolha()};
     function mostra(){guarda();const e2=etapa2();s1.hidden=e2;s2.hidden=!e2;scrollTo(0,0)}
     window.onhashchange=mostra;s1.hidden=etapa2();s2.hidden=!etapa2();
   }
