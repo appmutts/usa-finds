@@ -261,3 +261,4 @@ footer.rod .priv{margin:10px auto 0;max-width:340px;font-size:11px;line-height:1
 
 button.opc{width:100%;background:#fff;font:inherit;color:inherit;text-align:left;cursor:pointer;min-height:56px;padding-top:8px;padding-bottom:8px}
 .opc .ot{display:flex;flex-direction:column;gap:2px}.opc .ot b{font-weight:600}.opc small{color:var(--mut);font-size:13px}
+.opc em{white-space:nowrap;padding-left:8px}

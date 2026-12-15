@@ -621,7 +621,7 @@ async function sacola(){
       resL.textContent='';resL.append(...resumoLinhas(modo));if(tentou)mostraFalta()}
     opR.onclick=()=>{modo='retirada';aplicaModo()};opE.onclick=()=>{modo='entrega';aplicaModo()};
     const radios=h('div',{role:'radiogroup','aria-label':'Como quer receber?'},opR,opE);
-    s2.append(h('div','blk',h('h2',null,'Como quer receber?'),radios,modoBox));
+    f.insertBefore(h('div','blk',h('h2',null,'Como quer receber?'),radios,modoBox),endBloco);
     const rev=h('div','blk',h('h2',null,'Revise seu pedido'));
     for(const i of ESTADO.itens){const mc=enriquece({nome:i.nome,slug:i.slug},0);
       rev.append(h('div','item mini',foto(i.imagem,i.nome,i.slug),h('div',null,h('div','nome',mc.exib),h('div','marca',i.quantidade+(i.quantidade===1?' unidade':' unidades')),h('div','preco',brl(i.preco_centavos*i.quantidade)))))}
