@@ -324,7 +324,7 @@ async function home(){
     const BASE=CAT?PS.filter(p=>catSlug(p.cat)===CAT):PS;
     if(CAT){const nome=BASE[0]?BASE[0].cat:'Categoria';
       cab.append(h('a',{class:'cat-volta',href:qs(''),onclick:e=>{e.preventDefault();history.pushState({},'',qs(''));CAT='';desenha();scrollTo(0,0)}},'‹ Voltar para a loja'),
-        h('div','cat-t',h('h1',null,nome),PS.length?h('span','sec-n',nProd(BASE)+(nProd(BASE)===1?' produto':' produtos')):null))}
+        h('div','cat-t',h('h1',null,nome),PS.length?h('span','sec-n',BASE.length+(BASE.length===1?' produto':' produtos')):null))}
     if(!PS.length){lista.append(h('div','vazio','Em breve, novidades por aqui.'));return}
     if(CAT&&!BASE.length){lista.append(h('div','vazio','Nenhum produto nesta categoria.'));return}
     const r=filtra(BASE,F);
