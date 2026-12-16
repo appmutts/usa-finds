@@ -206,7 +206,7 @@ function tagIndisp(p){
   const ms=liberaMs(p);return ms==null?'Reservado':'Reservado · até '+Math.max(1,Math.ceil(ms/60000))+' min'}
 const lnk=p=>'produto.html?p='+encodeURIComponent(p.slug);
 
-const F0=()=>({q:'',cats:new Set(),marcas:new Set(),min:'',max:'',ordem:'rel',fav:false});
+const F0=()=>({q:'',cats:new Set(),marcas:new Set(),min:'',max:'',ordem:'asc',fav:false});
 function filtra(ps,F){
   const q=norm(F.q).trim(),fv=favs();
   let r=ps.filter(p=>{
@@ -220,7 +220,7 @@ function filtra(ps,F){
   else if(F.ordem==='desc')r.sort((a,b)=>b.preco_centavos-a.preco_centavos);
   else if(F.ordem==='novo')r.sort((a,b)=>b.ord-a.ord);
   return r}
-const nFiltros=F=>F.cats.size+F.marcas.size+(F.min!==''||F.max!==''?1:0)+(F.ordem!=='rel'?1:0)+(F.fav?1:0);
+const nFiltros=F=>F.cats.size+F.marcas.size+(F.min!==''||F.max!==''?1:0)+(F.ordem!=='asc'?1:0)+(F.fav?1:0);
 
 function card(p,onMudou){
   const a=h('article','card'),ok=p.disponivel>0,esg=p.estoque<=0,minha=!ok&&meu(p),t=tagIndisp(p);
@@ -264,7 +264,7 @@ function abreFiltros(ps,F,aplicar){
     h('div','grupo',h('h3',null,'Faixa de preço (R$)'),h('div','faixa',h('label',null,'De',mn),h('label',null,'Até',mx))),
     h('div','grupo',fv));
   const fo=folha('Filtros',corpo,[lim,ver]);cont();
-  lim.onclick=()=>{T.cats.clear();T.marcas.clear();T.min=T.max='';T.ordem='rel';T.fav=false;fo.fechar();aplicar(T)};
+  lim.onclick=()=>{T.cats.clear();T.marcas.clear();T.min=T.max='';T.ordem='asc';T.fav=false;fo.fechar();aplicar(T)};
   ver.onclick=()=>{fo.fechar();aplicar(T)};
 }
 
@@ -297,7 +297,7 @@ function abrePedir(){
 }
 
 /* home sem busca/filtro: uma secao por categoria, produtos em trilho horizontal; ?c=<slug> rola ate a secao */
-const ORDEM_CAT=['Bolsas','Beleza','Doces','Casa'];
+const ORDEM_CAT=['Beleza','Bolsas','Doces','Casa'];
 const catSlug=c=>norm(c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function secoes(r,onMudou){const by=new Map();for(const p of r){if(!by.has(p.cat))by.set(p.cat,[]);by.get(p.cat).push(p)}
   const cs=[...ORDEM_CAT.filter(c=>by.has(c)),...[...by.keys()].filter(c=>!ORDEM_CAT.includes(c))],w=h('div','secoes');
