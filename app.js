@@ -55,6 +55,14 @@ function enriquece(p,i){
   p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-'))?'Beleza':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
+/* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
+   E so visual: o estoque de verdade fica no banco. Para desfazer, deixe BOLSAS_ESGOTADAS=false e troque o ?v= do app.js nos html. */
+const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag']);
+function semVenda(p){
+  if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
+  p.estoque=0;p.disponivel=0;p.libera_em=null;
+  if(Array.isArray(p.variacoes))p.variacoes=p.variacoes.map(v=>Object.assign({},v,{estoque:0,disponivel:0}));
+  return p}
 /* produtos de uma mesma familia (slug 'grupo-cor-nome') viram um so card na vitrine; cada cor continua sendo um produto no banco */
 function agrupa(ps){const out=[],G=new Map();
   for(const p of ps){if(!p.grp){out.push(p);continue}
@@ -195,7 +203,7 @@ const telOk=t=>{let d=t.replace(/\D/g,'');if(d.startsWith('55')&&d.length===13)d
 async function get(slug){
   const x=await fetch(API+(slug?'?slug='+encodeURIComponent(slug):''));if(!x.ok)return null;
   const j=await x.json();if(j.agora)VOFF=new Date(j.agora).getTime()-Date.now();
-  let ps=(j.produtos||[]).map(enriquece);
+  let ps=(j.produtos||[]).map(enriquece).map(semVenda);
   return ps}
 const liberaMs=p=>p.libera_em&&!meu(p)?new Date(p.libera_em).getTime()-(Date.now()+VOFF):null;
 function tagIndisp(p){
