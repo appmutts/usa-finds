@@ -68,8 +68,10 @@ function agrupa(ps){const out=[],G=new Map();
   for(const p of ps){if(!p.grp){out.push(p);continue}
     let g=G.get(p.grp);if(!g){g={vs:[]};G.set(p.grp,g);out.push(g)}g.vs.push(p)}
   return out.map(g=>{if(!g.vs)return g;const vs=ordCor(g.vs),a=vs.find(v=>v.disponivel>0)||vs[0],k=a.nome.lastIndexOf(' \u00b7 ');
-    const b=enriquece({nome:k>0?a.nome.slice(0,k):a.nome,slug:a.grp},a.ord),soma=f=>vs.reduce((x,v)=>x+v[f],0);
-    return Object.assign(b,{vs,id:a.id,imagens:a.imagens,slug:a.grp,preco_centavos:Math.min(...vs.map(v=>v.preco_centavos)),disponivel:soma('disponivel'),estoque:soma('estoque'),libera_em:null,busca:vs.map(v=>v.cor).join(' '),ord:Math.max(...vs.map(v=>v.ord))})})}
+    const b=enriquece({nome:k>0?a.nome.slice(0,k):a.nome,slug:a.grp},a.ord),soma=f=>vs.reduce((x,v)=>x+v[f],0),
+      /* o preco do card so conta o que tem estoque; tudo esgotado: conta todos (e o card nem mostra) */
+      cv=vs.filter(v=>v.estoque>0),pr=(cv.length?cv:vs).map(v=>v.preco_centavos),min=Math.min(...pr);
+    return Object.assign(b,{vs,id:a.id,imagens:a.imagens,slug:a.grp,preco_centavos:min,varia:pr.some(x=>x!==min),disponivel:soma('disponivel'),estoque:soma('estoque'),libera_em:null,busca:vs.map(v=>v.cor).join(' '),ord:Math.max(...vs.map(v=>v.ord))})})}
 
 /* ---------- favoritos ---------- */
 const favs=()=>{try{return new Set(JSON.parse(localStorage.getItem('uf_fav')||'[]'))}catch(e){return new Set()}};
@@ -247,7 +249,7 @@ function card(p,onMudou){
     const j=await reservarN(p,1);r.classList.remove('carregando');r.disabled=false;
     if(j.ok){toast('Adicionado à sacola. Reservado por '+fmt(restante())+'.');onMudou()}
     else{toast(msgErro(j.erro));if(j.erro==='reservado'||j.erro==='esgotado')onMudou()}};
-  info.append(h('div','plinha',h('div','preco',(p.vs&&p.vs.some(v=>v.preco_centavos!==p.preco_centavos)?'a partir de ':'')+brl(p.preco_centavos)),r));
+  info.append(h('div','plinha',h('div','preco',esg?'':(p.varia?'a partir de ':'')+brl(p.preco_centavos)),r));
   a.classList.add('clic');a.onclick=e=>{if(e.target.closest('button,a'))return;location.href=lnk(p)};
   a.append(f,info);return a}
 
@@ -451,7 +453,8 @@ async function produto(){
       tr._anim=()=>{anim=true}}
     /* info */
     const d=h('div','pd'),preco=h('div','preco',brl(p.preco_centavos));
-    d.append(h('h1',null,p.exib),preco);
+    /* esgotado nao mostra preco (21/12) */
+    d.append(h('h1',null,p.exib));if(!esg)d.append(preco);
     d.append(h('div','nota','Retirada em Sorocaba ou entrega (frete combinado pelo WhatsApp)'));
     const est=h('div','est');d.append(est);
     const mx=()=>{const disp=vsel?vsel.disponivel:p.disponivel;return Math.max(0,Math.min(disp,2-minhaQtd(p)))};
