@@ -57,7 +57,7 @@ function enriquece(p,i){
   p.ord=i;return p}
 /* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
    E so visual: o estoque de verdade fica no banco. Para desfazer, deixe BOLSAS_ESGOTADAS=false e troque o ?v= do app.js nos html. */
-const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag']);
+const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom']);
 function semVenda(p){
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
   p.estoque=0;p.disponivel=0;p.libera_em=null;
