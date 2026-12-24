@@ -1,7 +1,7 @@
 /* Finds USA - loja. APIs: Supabase Edge Functions. */
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
 const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar',RAS=FN+'rastro';
-const RETIRADA='Retirada em Sorocaba a partir de 28/12. Também entregamos: o frete é combinado depois pelo WhatsApp.';
+const RETIRADA='Retirada em Sorocaba a partir de 04/01. Também entregamos: o frete é combinado depois pelo WhatsApp.';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -704,7 +704,7 @@ async function sacola(){
 
 function termos(){
   chrome('termos');const R=$('r');R.className='pg';R.textContent='';
-  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.','Retirada a partir de 28/12.'].map(t=>h('li',null,ico('check',20),h('span',null,t)))),
+  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.','Retirada a partir de 04/01.'].map(t=>h('li',null,ico('check',20),h('span',null,t)))),
     h('h2',{id:'privacidade',class:'priv-t'},'Privacidade'),
     h('div','priv-c',...['Registramos, sem identificar você, as páginas e os produtos que abre, as cores que toca, o que coloca e tira da sacola, de onde você chegou (por exemplo, um link do Instagram) e o tipo de aparelho (celular, sistema e navegador).','Não registramos o que você digita (nome, WhatsApp, CEP, busca) nem o seu endereço de IP.','Usamos isso só para entender o que interessa e melhorar a loja.','Os dados ficam no nosso servidor, só a equipe vê e eles são apagados após 90 dias.','Nome, WhatsApp e endereço só são guardados quando você faz um pedido ou uma encomenda, para atender esse pedido.'].map(t=>h('p',null,t))));
   if(location.hash==='#privacidade'){const e=$('privacidade');e&&e.scrollIntoView()}}
