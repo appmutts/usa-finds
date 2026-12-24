@@ -1,0 +1,41 @@
+[
+ {
+  "slug": "dyson-airwrap-id-straight-wavy-plum-copper",
+  "nome": "Novidade · Dyson Airwrap i.d. Straight+Wavy, edição limitada Plum e Copper",
+  "preco_centavos": 429900,
+  "estoque": 2,
+  "descricao": "Aviso: Produto novo, fora da caixa. Funciona só em 110/127 V. Não ligue em 220 V, nem com adaptador de tomada.\nUm aparelho só para secar, alisar, ondular e dar volume, usando ar em vez de placas quentes. Você troca a ponta conforme o que quer fazer no cabelo.\nCor: Plum e Copper, um ameixa com cobre, edição limitada.\nAcompanha seis pontas: cone para ondas, cilindro longo de 40 mm, secador rápido, secador 2 em 1 com alisador de fios soltos, escova redonda grande para dar volume e escova desembaraçante Loop.\nVem também a escovinha para limpar o filtro e o estojo da Dyson, preto com faixa cobre e forro de tecido macio, onde cabe tudo.\nCalor: 3 temperaturas, 3 velocidades e jato frio. O ar fica abaixo de 150 °C, segundo a Dyson.\nAplicativo: tem Bluetooth e conversa com o app MyDyson, que ajusta a sequência de cachos ao seu cabelo.\nEnergia: feito para 120 V, com 1300 W. O plugue é de pinos chatos, diferente do brasileiro: na tomada de 110/127 V, use um adaptador que aguente essa potência. Ele não vem junto.\nTamanho: 27 cm de comprimento, cerca de 635 g e cabo de 2 metros.",
+  "ativo": true,
+  "teste": false,
+  "arquivos_fotos": [
+   "p/dyson-airwrap-id-straight-wavy-plum-copper/fotos/dyson-airwrap-id-straight-wavy-plum-copper-1.jpg",
+   "p/dyson-airwrap-id-straight-wavy-plum-copper/fotos/dyson-airwrap-id-straight-wavy-plum-copper-2.jpg"
+  ]
+ },
+ {
+  "slug": "dyson-supersonic-travel-ceramic-pink",
+  "nome": "Novidade · Dyson Supersonic Travel, secador de viagem bivolt, rosa",
+  "preco_centavos": 249900,
+  "estoque": 2,
+  "descricao": "Aviso: Produto novo, fora da caixa. Bivolt automático, de 100 a 240 V.\nO Supersonic em tamanho de viagem: 32% menor e 25% mais leve que o original, segundo a Dyson. Cabe na bolsa e seca com vento forte.\nCor: Ceramic Pink e Rose Gold, um rosa clarinho com detalhes em rosé.\nAcompanha: o secador e um bocal concentrador, para direcionar o ar na escova. Não vem com estojo.\nCalor: 3 temperaturas e 2 velocidades. Ele mede a temperatura do ar mais de 100 vezes por segundo, para não esquentar demais o cabelo.\nServe nos acessórios do Supersonic e do Supersonic Nural, vendidos à parte. Não serve nos do Supersonic r.\nEnergia: a voltagem se ajusta sozinha. O plugue é de pinos chatos, diferente do brasileiro: use um adaptador de tomada para 1300 W ou mais. Ele não vem junto.\nTamanho: 22 cm de comprimento e cabo de 2 metros.",
+  "ativo": true,
+  "teste": false,
+  "arquivos_fotos": [
+   "p/dyson-supersonic-travel-ceramic-pink/fotos/dyson-supersonic-travel-ceramic-pink-1.jpg",
+   "p/dyson-supersonic-travel-ceramic-pink/fotos/dyson-supersonic-travel-ceramic-pink-2.jpg"
+  ]
+ },
+ {
+  "slug": "apple-magic-mouse-usb-c-branco",
+  "nome": "Novidade · Apple Magic Mouse USB-C, branco",
+  "preco_centavos": 66900,
+  "estoque": 3,
+  "descricao": "O mouse sem fio da Apple, fininho e com a parte de cima toda sensível ao toque: dá para rolar a página e passar de uma tela para outra só deslizando o dedo.\nCor: branco com prata.\nFunciona com: Mac com macOS 15.1 ou mais novo e iPad com iPadOS 18.1 ou mais novo, por Bluetooth.\nBateria: recarregável, dura cerca de um mês ou mais, segundo a Apple. A entrada USB-C fica embaixo, então não dá para usar o mouse enquanto ele carrega.\nAcompanha: o Magic Mouse e o cabo USB-C trançado, que carrega e também conecta ao Mac.\nTamanho: 11,3 x 5,7 x 2,2 cm e 99 g.",
+  "ativo": true,
+  "teste": false,
+  "arquivos_fotos": [
+   "p/apple-magic-mouse-usb-c-branco/fotos/apple-magic-mouse-usb-c-branco-1.jpg",
+   "p/apple-magic-mouse-usb-c-branco/fotos/apple-magic-mouse-usb-c-branco-2.jpg"
+  ]
+ }
+]
