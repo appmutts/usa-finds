@@ -14,7 +14,7 @@ const estrela='M0 -10L2.35 -3.2 9.5 -3.1 3.8 1.2 5.9 8.1 0 4 -5.9 8.1 -3.8 1.2 -
 const icone=(r,t=1)=>`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" width="100%" height="100%"><rect width="64" height="64" rx="${r}" fill="${C.ac}"/><g fill="${C.sobre}"><path stroke="${C.sobre}" stroke-width="${t}" transform="translate(9 12.5) scale(.86) translate(-18 -58.5)" d="${F}"/><path fill="${C.card2}" transform="translate(48.5 40) scale(.86)" d="${estrela}"/></g></svg>`;
 const b=await chromium.launch({executablePath:process.env.CHROMIUM,args:JSON.parse(process.env.CHROMIUM_ARGS||'[]'),headless:true});
 const p=await b.newPage();
-const tira=async(html,w,h,arq,transp)=>{await p.setViewportSize({width:w,height:h});await p.setContent('<body style="margin:0;overflow:hidden">'+html);await p.evaluate(()=>document.fonts.ready);return p.screenshot({path:arq,omitBackground:!!transp})};
+const tira=async(html,w,h,arq,transp)=>{await p.setViewportSize({width:w,height:h});await p.setContent('<body style="margin:0;overflow:hidden">'+html);await p.evaluate(()=>document.fonts.ready);return p.screenshot({path:arq,...(arq&&arq.endsWith('.jpg')?{type:'jpeg',quality:90}:{}),omitBackground:!!transp})};
 const caixa=(s,n)=>`<div style="width:${n}px;height:${n}px;display:flex">${s}</div>`;
 const p16=await tira(caixa(icone(14,3),16),16,16,O+'favicon-16.png',true),p32=await tira(caixa(icone(14,1.6),32),32,32,O+'favicon-32.png',true),p48=await tira(caixa(icone(14,1),48),48,48,undefined,true);
 for(const [n,a] of [[180,'apple-touch-icon'],[192,'icon-192'],[512,'icon-512']])await tira(caixa(icone(0,.4),n),n,n,O+a+'.png');
@@ -31,4 +31,10 @@ await tira(`<style>@font-face{font-family:Fr;src:${fonte('fraunces.woff2')}}@fon
 <svg viewBox="0 0 1200 630" style="position:absolute;inset:0"><path fill="${C.card2}" d="M0 430C250 330 420 560 700 500S1050 330 1200 380V630H0Z"/><path fill="${C.ac}" d="M0 560C260 470 480 640 760 570S1080 480 1200 500V630H0Z"/></svg>
 <div class="l" style="position:relative">${cor(L,C.ink,C.ac)}</div>
 <div style="position:relative;font:400 47px Fr;color:${C.ink};margin-top:30px;letter-spacing:-.01em">Achados dos <em style="font-family:Fi;color:${C.ac}">Estados Unidos</em></div></div>`,1200,630,O+'og-finds.png');
+// imagem do WhatsApp de cada categoria: produtos a venda, no visual da loja (node .ferramentas/marca.mjs refaz)
+const CATS={bolsas:['Bolsas',['trader-joes-reusable-tote-bag',360],['coach-elora-crossbody-marrom',545]],beleza:['Beleza',['neutrogena-lencos-demaquilantes-20',390],['elf-power-grip-gold-drip-setting-spray',400]],casa:['Casa',['owala-freesip-946ml-sweet-talk',470]]};
+for(const [k,[nome,...ps]] of Object.entries(CATS)){const im=ps.map(([s,h])=>`<img style="height:${h}px;filter:drop-shadow(-10px 12px 12px rgb(60 30 20/.25))" src="data:image/webp;base64,${fs.readFileSync('img/t/'+s+'.webp').toString('base64')}">`).join('');
+  await tira(`<style>@font-face{font-family:Fr;src:${fonte('fraunces.woff2')}}.l svg{height:62px;width:auto;display:block}</style><div style="width:1200px;height:630px;background:linear-gradient(${C.card} 0 77%,${C.card2} 77%);position:relative;overflow:hidden">
+<div style="position:absolute;left:70px;top:76px" class="l">${cor(L,C.ink,C.ac)}</div><div style="position:absolute;left:66px;bottom:176px;font:400 128px/1 Fr;letter-spacing:-.03em;color:${C.ac}">${nome}</div>
+<div style="position:absolute;right:${ps.length>1?50:190}px;bottom:62px;display:flex;align-items:flex-end;gap:26px">${im}</div></div>`,1200,630,k+'/og-rose-1200.jpg');}
 await b.close();console.log('ok')
