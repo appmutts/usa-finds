@@ -39,7 +39,7 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
   if(url)f.append(h('img',{src:url,alt:alt||'',loading:'lazy'}));else{f.classList.add('vazia');f.append('Foto em breve')}return f}
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
-const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b','WHOOP','Mini Brands','Meta','Apple'];
+const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b','WHOOP','Mini Brands','Meta','Apple','Colgate','Anua','numbuzin','celimax','Abib'];
 const CAT={'garrafa-owala':'Casa','owala-freesip-946ml-sweet-talk':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
 const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-glazing-mist-tam-80ml','rhode-glazing-mist-tam-30ml','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
@@ -52,7 +52,7 @@ function enriquece(p,i){
   let c=nm;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
   c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:nm;p.exib=p.marca&&p.curto!==nm?p.marca+' '+p.curto:p.curto;if(nv)p.exib='Novidade \u00b7 '+p.exib;
-  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-')||p.slug.startsWith('loreal-')||p.slug.startsWith('tiger-balm-')||p.slug.startsWith('got2b-'))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':/^(meta|apple|whoop)-/.test(p.slug)?'Eletrônicos':p.slug.startsWith('mini-brands-')?'Brinquedos':'Outros');p.grp=grupoDe(p.slug);
+  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-')||p.slug.startsWith('loreal-')||p.slug.startsWith('tiger-balm-')||p.slug.startsWith('got2b-')||/^(colgate|anua|numbuzin|celimax|abib)-/.test(p.slug))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':/^(meta|apple|whoop)-/.test(p.slug)?'Eletrônicos':p.slug.startsWith('mini-brands-')?'Brinquedos':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
 /* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
@@ -71,7 +71,10 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'meta-adventurer-preto-transparente-standard':PRAZO_LOTE,
   'apple-watch-se-3-gps-40mm-estelar-areia-pm':PRAZO_LOTE,
   'whoop-5-0-peak-12-meses-preto':PRAZO_LOTE,
-  'mini-brands-really-works-vinyl-vitrolinha':PRAZO_LOTE};
+  'mini-brands-really-works-vinyl-vitrolinha':PRAZO_LOTE,
+  'colgate-harry-potter-kit-hogwarts-5-pecas':PRAZO_LOTE,
+  'colgate-harry-potter-creme-dental-130g':PRAZO_LOTE,
+  'anua-heartleaf-oleo-de-limpeza-200ml':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 function semVenda(p){
   if(venceu(p)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
