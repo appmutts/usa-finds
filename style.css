@@ -56,7 +56,7 @@ main{max-width:1232px;margin:0 auto;padding:4px 16px 48px}
  .topo-t{padding:26px 40px 30px;display:flex;justify-content:space-between;align-items:center;gap:32px}.topo-t h1{font-size:40px}.topo-t>div{display:flex;align-items:center;gap:28px}.topo-t p{margin:0;max-width:24ch}.topo-t .bt{flex:none}}
 
 /* busca e filtro */
-.ctl{display:grid;grid-template-columns:1fr auto;gap:10px;margin:14px 0 4px;scroll-margin-top:calc(var(--hh) + 10px)}
+.ctl{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:10px;margin:14px 0 4px;scroll-margin-top:calc(var(--hh) + 10px)}
 .busca{display:flex;align-items:center;gap:10px;background:var(--clara);border-radius:99px;padding:0 16px;height:50px;color:var(--mut)}
 .busca input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;color:var(--ink);height:100%}
 .busca input::placeholder{color:var(--mut);opacity:1}
@@ -299,3 +299,16 @@ footer .logo{color:var(--sobre);--estrela:var(--card2);justify-self:start}footer
 body.tem-barra footer.rod .rod-w{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
 @media(min-width:900px){body.tem-barra footer.rod .rod-w{padding-bottom:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
+
+/* aba Sob encomenda */
+.ctl.so{grid-template-columns:minmax(0,1fr)}
+.aba-nota{color:var(--mut);margin:8px 0 18px;max-width:52ch;line-height:1.5}
+.aba-dica{margin:14px 0 4px}.aba-dica .link{text-decoration:underline;text-underline-offset:3px;font-weight:600;color:var(--ac);display:inline-flex;min-height:44px;align-items:center}
+.bt.enc{width:100%;min-height:44px;padding:0 12px;font-size:15px}
+.faixa-enc{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-top:52px;padding:20px 22px;border:1px solid var(--line);border-radius:var(--r2)}
+.faixa-enc b{display:block;font:500 24px/1.15 var(--serif)}.faixa-enc span{display:block;color:var(--mut);font-size:15px;margin-top:4px}.faixa-enc svg{flex:none;color:var(--ac)}
+.faixa-enc+*{margin-top:16px}
+#lista+.pedir{margin-top:20px}
+label input,label select{color:var(--ink)}
+.foto:has(.tag) img.t-r{height:68%}
+.palco.vazio-p{height:min(52vw,280px)}
