@@ -39,8 +39,8 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
   if(url)f.append(h('img',{src:url,alt:alt||'',loading:'lazy'}));else{f.classList.add('vazia');f.append('Foto em breve')}return f}
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
-const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu'];
-const CAT={'garrafa-owala':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
+const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b'];
+const CAT={'garrafa-owala':'Casa','owala-freesip-946ml-sweet-talk':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
 const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-glazing-mist-tam-80ml','rhode-glazing-mist-tam-30ml','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
 const ordCor=vs=>{const i=v=>{const k=ORDEM_COR.indexOf(v.slug);return k<0?1e9:k};return vs.slice().sort((a,b)=>i(a)-i(b))};
@@ -52,13 +52,25 @@ function enriquece(p,i){
   let c=nm;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
   c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:nm;p.exib=p.marca&&p.curto!==nm?p.marca+' '+p.curto:p.curto;if(nv)p.exib='Novidade \u00b7 '+p.exib;
-  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-'))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':'Outros');p.grp=grupoDe(p.slug);
+  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-')||p.slug.startsWith('loreal-')||p.slug.startsWith('tiger-balm-')||p.slug.startsWith('got2b-'))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
 /* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
    E so visual: o estoque de verdade fica no banco. Para desfazer, deixe BOLSAS_ESGOTADAS=false e troque o ?v= do app.js nos html. */
 const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom']);
+/* PRAZO DE VENDA: passada a data (horario de Brasilia), o produto aparece esgotado e nao entra na sacola nem no pagamento.
+   Para mudar o lote todo, troque PRAZO_LOTE; para um produto so, troque a data dele na lista. Depois troque o ?v= do app.js nos html.
+   E trava do site: o estoque de verdade fica no banco. */
+const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
+  'pet-head-ultimutt-clean-300ml':PRAZO_LOTE,
+  'owala-freesip-946ml-sweet-talk':PRAZO_LOTE,
+  'loreal-infallible-3-second-spray-fixador':PRAZO_LOTE,
+  'neutrogena-lencos-demaquilantes-7':PRAZO_LOTE,
+  'tiger-balm-ultra-strength-10g':PRAZO_LOTE,
+  'got2b-glued-gel-sobrancelha-baby-hair':PRAZO_LOTE};
+const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 function semVenda(p){
+  if(venceu(p)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
   p.estoque=0;p.disponivel=0;p.libera_em=null;
   if(Array.isArray(p.variacoes))p.variacoes=p.variacoes.map(v=>Object.assign({},v,{estoque:0,disponivel:0}));
@@ -135,6 +147,7 @@ function iniciaCarrinho(tipo){
   clearInterval(tick);tick=setInterval(()=>{if(ESTADO.itens.length&&restante()<=0)atualiza();else pinta()},1000);
 }
 async function reservarN(p,n,extra){
+  if(venceu(p))return {ok:false,feitos:0,erro:'esgotado'};
   const reg=k=>{if(k&&!p.mudo)rastro('sacola_add',{produto_slug:p.slug,extra:{qtd:k}})};
   for(let k=0;k<n;k++){const j=await cart('reservar',p.id,extra);if(!j.ok){reg(k);return {ok:false,feitos:k,erro:j.erro}}}
   reg(n);await atualiza();return {ok:true,feitos:n}}
@@ -544,6 +557,7 @@ function validaEnd(d){const t=k=>String(d[k]||'').replace(/\p{C}/gu,' ').replace
   if(String(d.cep||'').replace(/\D/g,'').length!==8)r.push('cep');
   if(t('rua').length<2)r.push('rua');if(!t('numero'))r.push('numero');if(t('bairro').length<2)r.push('bairro');if(t('cidade').length<2)r.push('cidade');
   if(!UFS.includes(t('uf').toUpperCase()))r.push('uf');return r}
+const FORA='Este produto saiu de venda. Remova-o para continuar.',temVencido=()=>ESTADO.itens.some(venceu);
 const retiraBox=()=>h('div','retira',ico('pin',22),h('div',null,RETIRADA));
 const entregaBox=()=>h('div','retira',ico('pin',22),h('div',null,'Entrega: você paga agora só os produtos. O frete é combinado depois pelo WhatsApp.'));
 const resumoLinhas=modo=>[h('div','lns',h('span',null,'Subtotal'),h('span',null,brl(ESTADO.total))),
@@ -573,21 +587,22 @@ async function sacola(){
     for(const i of ESTADO.itens){
       const dk=ESTADO.itens.length;void dk;
       const mc=enriquece({nome:i.nome,slug:i.slug},0);
-      const st=h('div','step'),mn=h('button',{type:'button','aria-label':'Diminuir quantidade',disabled:i.quantidade<=1},ico('minus')),pl=h('button',{type:'button','aria-label':'Aumentar quantidade',disabled:i.quantidade>=2},ico('plus'));
+      const st=h('div','step'),mn=h('button',{type:'button','aria-label':'Diminuir quantidade',disabled:i.quantidade<=1},ico('minus')),pl=h('button',{type:'button','aria-label':'Aumentar quantidade',disabled:i.quantidade>=2||venceu(i)},ico('plus'));
       st.append(mn,h('span',null,i.quantidade),pl);
       const rm=h('button',{class:'rb',type:'button','aria-label':'Remover '+i.nome},ico('trash'));
       const wrap=h('div',null);
       pl.onclick=async()=>{pl.disabled=mn.disabled=true;const j=await reservarN({id:i.produto_id,slug:i.slug},1);if(!j.ok)toast(msgErro(j.erro));await desenha()};
       mn.onclick=async()=>{pl.disabled=mn.disabled=rm.disabled=true;
         /* a funcao carrinho so remove a linha inteira: remove e reserva de novo (quantidade-1) */
-        rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:1}});await cart('remover',i.produto_id);const j=await reservarN({id:i.produto_id,mudo:true},i.quantidade-1);
+        rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:1}});await cart('remover',i.produto_id);const j=await reservarN({id:i.produto_id,slug:i.slug,mudo:true},i.quantidade-1);
         if(!j.ok)toast('Não foi possível manter a unidade. Ela pode ter sido reservada por outra pessoa.');await desenha()};
       rm.onclick=async()=>{rm.disabled=true;rastro('sacola_rem',{produto_slug:i.slug,extra:{qtd:i.quantidade}});await cart('remover',i.produto_id);localStorage.removeItem('uf_exp');await desenha();toast('Produto removido da sacola.')};
       wrap.append(h('div','nome',mc.exib),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
+      if(venceu(i))wrap.append(h('div',{class:'msg',role:'alert'},FORA));
       s1.append(h('div','item',h('a',{href:'produto.html?p='+encodeURIComponent(i.slug)},foto(i.imagem,i.nome,i.slug)),wrap))}
     s1.append(h('div','blk',h('h2',null,'Entrega ou retirada'),h('p','nota','Na próxima etapa você escolhe retirar em Sorocaba (grátis) ou receber em casa, com o frete combinado depois pelo WhatsApp.')),
       h('div','blk',h('h2',null,'Resumo do pedido'),...resumoLinhas(''),retiraBox()));
-    const fin=h('button',{class:'bt bloco go',type:'button',onclick:()=>{location.hash='dados'}},...rot('Finalizar compra'));
+    const fin=h('button',{class:'bt bloco go',type:'button',disabled:temVencido(),onclick:()=>{if(temVencido()){desenha();return}location.hash='dados'}},...rot('Finalizar compra'));
     s1.append(h('div','barra-fix',fin),h('div',{style:'text-align:center;margin-top:8px'},h('a',{class:'link',href:'./'},'Continuar comprando')),h('div','espaco m'));
     /* etapa 2 */
     s2.append(h('h1',null,'Dados e entrega'));
@@ -673,7 +688,7 @@ async function sacola(){
           h('label',{class:'aceite',for:'aceite'},ac,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.')));
       const fo=folha('Antes de pagar',corpo,[go]);
       ac.onchange=()=>{go.disabled=!ac.checked};
-      go.onclick=()=>{if(!ac.checked)return;go.disabled=true;go.classList.add('carregando');enviar(fo,go)}}
+      go.onclick=()=>{if(!ac.checked)return;if(temVencido()){fo.fechar();m.textContent='Um item da sacola saiu de venda. Volte à sacola e remova-o para continuar.';return}go.disabled=true;go.classList.add('carregando');enviar(fo,go)}}
     async function enviar(fo,go){
       let d=dados;if(f.elements.nome){d={};for(const k of CAMPOS)d[k]=f.elements[k].value.trim()}
       localStorage.setItem('uf_comprador',JSON.stringify(d));dados=d;localStorage.setItem('uf_modo',modo);
@@ -693,6 +708,7 @@ async function sacola(){
         location.href=j.url;
       }catch(e){volta('Não foi possível iniciar o pagamento. Tente novamente.')}}
     f.onsubmit=ev=>{ev.preventDefault();m.textContent='';tentou=true;
+      if(temVencido()){m.textContent='Um item da sacola saiu de venda. Volte à sacola e remova-o para continuar.';return}
       const fl=mostraFalta();
       if(fl.length){const el=f.elements[fl[0][1]];if(el){el.focus();el.scrollIntoView({block:'center'})}return}
       termosFolha()};
