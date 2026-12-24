@@ -39,7 +39,7 @@ function foto(url,alt,slug){url=qimg(slug,url,true);const f=h('div','foto');
   if(url)f.append(h('img',{src:url,alt:alt||'',loading:'lazy'}));else{f.classList.add('vazia');f.append('Foto em breve')}return f}
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
-const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b'];
+const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b','WHOOP','Mini Brands','Meta','Apple'];
 const CAT={'garrafa-owala':'Casa','owala-freesip-946ml-sweet-talk':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
 const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-glazing-mist-tam-80ml','rhode-glazing-mist-tam-30ml','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
@@ -52,7 +52,7 @@ function enriquece(p,i){
   let c=nm;
   if(p.marca){const re=new RegExp('\\s*\\(\\s*'+p.marca+'\\s*\\)|\\b'+p.marca.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+'\\b\\s*','i');c=c.replace(re,' ')}
   c=c.replace(/\s+/g,' ').trim();p.curto=c.length>2?c:nm;p.exib=p.marca&&p.curto!==nm?p.marca+' '+p.curto:p.curto;if(nv)p.exib='Novidade \u00b7 '+p.exib;
-  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-')||p.slug.startsWith('loreal-')||p.slug.startsWith('tiger-balm-')||p.slug.startsWith('got2b-'))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':'Outros');p.grp=grupoDe(p.slug);
+  p.cat=CAT[p.slug]||((p.slug.startsWith('kate-spade-')||p.slug.startsWith('coach-')||p.slug.startsWith('kipling-'))?'Bolsas':(p.slug.startsWith('bath-body-works-')||p.slug.startsWith('elf-')||p.slug.startsWith('victorias-secret-')||p.slug.startsWith('rabanne-')||p.slug.startsWith('rhode-')||p.slug.startsWith('jo-malone-')||p.slug.startsWith('sephora-')||p.slug.startsWith('one-size-')||p.slug.startsWith('natures-bounty-')||p.slug.startsWith('neutrogena-')||p.slug.startsWith('mario-badescu-')||p.slug.startsWith('loreal-')||p.slug.startsWith('tiger-balm-')||p.slug.startsWith('got2b-'))?'Beleza':p.slug.startsWith('pet-head-')?'Pet':/^(meta|apple|whoop)-/.test(p.slug)?'Eletrônicos':p.slug.startsWith('mini-brands-')?'Brinquedos':'Outros');p.grp=grupoDe(p.slug);
   if(p.grp){const k=p.nome.lastIndexOf(' \u00b7 ');p.cor=k>0?p.nome.slice(k+3):p.slug.slice(p.grp.length+GM.length)}
   p.ord=i;return p}
 /* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
@@ -67,7 +67,11 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'loreal-infallible-3-second-spray-fixador':PRAZO_LOTE,
   'neutrogena-lencos-demaquilantes-7':PRAZO_LOTE,
   'tiger-balm-ultra-strength-10g':PRAZO_LOTE,
-  'got2b-glued-gel-sobrancelha-baby-hair':PRAZO_LOTE};
+  'got2b-glued-gel-sobrancelha-baby-hair':PRAZO_LOTE,
+  'meta-adventurer-preto-transparente-standard':PRAZO_LOTE,
+  'apple-watch-se-3-gps-40mm-estelar-areia-pm':PRAZO_LOTE,
+  'whoop-5-0-peak-12-meses-preto':PRAZO_LOTE,
+  'mini-brands-really-works-vinyl-vitrolinha':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 function semVenda(p){
   if(venceu(p)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
@@ -320,7 +324,7 @@ function abrePedir(){
 }
 
 /* home sem busca/filtro: uma secao por categoria, produtos em trilho horizontal; ?c=<slug> rola ate a secao */
-const ORDEM_CAT=['Beleza','Bolsas','Doces','Casa','Pet'];
+const ORDEM_CAT=['Beleza','Bolsas','Eletrônicos','Brinquedos','Doces','Casa','Pet'];
 const catSlug=c=>norm(c).replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
 function secoes(r,onMudou){const by=new Map();for(const p of r){if(!by.has(p.cat))by.set(p.cat,[]);by.get(p.cat).push(p)}
   const cs=[...ORDEM_CAT.filter(c=>by.has(c)),...[...by.keys()].filter(c=>!ORDEM_CAT.includes(c))],w=h('div','secoes');
@@ -398,8 +402,9 @@ function lightbox(imgs,i){
 function partes(p){
   const ls=(p.descricao||'').split('\n').map(s=>s.trim()).filter(Boolean);
   const origem=ls.filter(l=>/^origem:/i.test(l)).map(l=>l.replace(/^origem:\s*/i,'')).join('\n');
-  const desc=ls.filter(l=>!/^origem:/i.test(l)&&!/^retirada/i.test(l)).join('\n');
-  return {origem,desc}}
+  const aviso=ls.filter(l=>/^aviso:/i.test(l)).map(l=>l.replace(/^aviso:\s*/i,'')).join('\n');
+  const desc=ls.filter(l=>!/^(origem|aviso):/i.test(l)&&!/^retirada/i.test(l)).join('\n');
+  return {origem,desc,aviso}}
 function encomendar(p){
   rastro('encomendar_abriu',{produto_slug:p.slug});
   const f=h('form',{class:'f',novalidate:true}),m=h('div','msg',{role:'alert'});
@@ -469,6 +474,8 @@ async function produto(){
     /* esgotado nao mostra preco (21/12) */
     d.append(h('h1',null,p.exib));if(!esg)d.append(preco);
     d.append(h('div','nota','Retirada em Sorocaba ou entrega (frete combinado pelo WhatsApp)'));
+    /* linha "Aviso:" da descricao: destaque logo abaixo do preco */
+    if(partes(p).aviso)d.append(h('p',{class:'aviso',role:'note'},partes(p).aviso));
     const est=h('div','est');d.append(est);
     const mx=()=>{const disp=vsel?vsel.disponivel:p.disponivel;return Math.max(0,Math.min(disp,2-minhaQtd(p)))};
     let q=1;
