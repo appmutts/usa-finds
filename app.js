@@ -57,7 +57,7 @@ function enriquece(p,i){
   p.ord=i;return p}
 /* TRAVA de vitrine (21/12): a secao Bolsas aparece como Esgotado, menos os slugs de BOLSAS_A_VENDA.
    E so visual: o estoque de verdade fica no banco. Para desfazer, deixe BOLSAS_ESGOTADAS=false e troque o ?v= do app.js nos html. */
-const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom']);
+const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom','coach-plaza-bag-18-preta','coach-plaza-bag-18-caramelo','coach-plaza-bag-18-monograma-marrom']);
 /* PRAZO DE VENDA: passada a data (horario de Brasilia), o produto aparece esgotado e nao entra na sacola nem no pagamento.
    Para mudar o lote todo, troque PRAZO_LOTE; para um produto so, troque a data dele na lista. Depois troque o ?v= do app.js nos html.
    E trava do site: o estoque de verdade fica no banco. */
@@ -74,7 +74,14 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'mini-brands-really-works-vinyl-vitrolinha':PRAZO_LOTE,
   'colgate-harry-potter-kit-hogwarts-5-pecas':PRAZO_LOTE,
   'colgate-harry-potter-creme-dental-130g':PRAZO_LOTE,
-  'anua-heartleaf-oleo-de-limpeza-200ml':PRAZO_LOTE};
+  'anua-heartleaf-oleo-de-limpeza-200ml':PRAZO_LOTE,
+  'numbuzin-n9-creme-para-os-olhos-10ml':PRAZO_LOTE,
+  'celimax-vita-a-retinal-shot-15ml':PRAZO_LOTE,
+  'abib-collagen-eye-patch-60-adesivos':PRAZO_LOTE,
+  'abib-collagen-wrapping-mask-100ml':PRAZO_LOTE,
+  'coach-plaza-bag-18-preta':PRAZO_LOTE,
+  'coach-plaza-bag-18-caramelo':PRAZO_LOTE,
+  'coach-plaza-bag-18-monograma-marrom':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 function semVenda(p){
   if(venceu(p)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
