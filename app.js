@@ -88,12 +88,22 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'apple-magic-mouse-usb-c-branco':PRAZO_LOTE,
   'starface-lift-off-tiras-para-o-nariz-8':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
+/* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
+const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl']);
 function semVenda(p){
-  if(venceu(p)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
+  if(venceu(p)||FORA_DE_VENDA.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
   p.estoque=0;p.disponivel=0;p.libera_em=null;
   if(Array.isArray(p.variacoes))p.variacoes=p.variacoes.map(v=>Object.assign({},v,{estoque:0,disponivel:0}));
   return p}
+/* ESGOTADO NAO APARECE (24/12): a vitrine, a busca, as categorias e os filtros so recebem o que tem estoque.
+   estoque ja vem sem o que foi vendido; reservado na sacola de alguem (estoque>0, disponivel 0) continua aparecendo.
+   O esgotado fica so na aba "Sob encomenda" (?aba=encomenda), que some quando esta vazia.
+   Quando o estoque volta, o produto reaparece sozinho. O link direto do produto continua abrindo. */
+const aVenda=ps=>ps.filter(p=>p.estoque>0);
+/* familia com alguma cor a venda: cada cor esgotada vira um card proprio na aba, com o link dela */
+function sobEncomenda(ps){const g=new Set(aVenda(ps).map(p=>p.grp).filter(Boolean));
+  return agrupa(ps.filter(p=>p.estoque<=0).map(p=>g.has(p.grp)?Object.assign({},p,{grp:null}):p))}
 /* produtos de uma mesma familia (slug 'grupo-cor-nome') viram um so card na vitrine; cada cor continua sendo um produto no banco */
 function agrupa(ps){const out=[],G=new Map();
   for(const p of ps){if(!p.grp){out.push(p);continue}
@@ -242,8 +252,8 @@ async function get(slug){
 const liberaMs=p=>p.libera_em&&!meu(p)?new Date(p.libera_em).getTime()-(Date.now()+VOFF):null;
 function tagIndisp(p){
   if(p.disponivel>0)return null;
-  if(p.vs)return p.estoque<=0?'Esgotado · Encomendar':meu(p)?'Na sua sacola':'Reservado';
-  if(p.estoque<=0)return 'Esgotado · Encomendar';
+  if(p.vs)return p.estoque<=0?'Esgotado':meu(p)?'Na sua sacola':'Reservado';
+  if(p.estoque<=0)return 'Esgotado';
   if(meu(p))return 'Na sua sacola';
   const ms=liberaMs(p);return ms==null?'Reservado':'Reservado · até '+Math.max(1,Math.ceil(ms/60000))+' min'}
 const lnk=p=>'produto.html?p='+encodeURIComponent(p.slug);
@@ -270,7 +280,7 @@ function card(p,onMudou){
   const l=h('a',{class:'fl',href:lnk(p),'aria-label':p.curto});
   if(p.imagens&&p.imagens[0])l.append(h('img',{src:qimg(p.slug,p.imagens[0],true),alt:'',loading:'lazy'}));else{f.classList.add('vazia');l.append(h('span',{style:'display:flex;height:100%;align-items:center;justify-content:center'},'Foto em breve'))}
   f.append(l);if(t)f.append(h('span','tag',t));f.append(favBtn(p));
-  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('h2','nome',p.exib),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length+(tam(p.vs[0])?' tamanhos':' cores'))));
+  const info=h('div','info',h('a',{href:lnk(p),style:'display:block'},h('h2','nome',p.exib),p.vs&&h('div',{class:'cores',style:'font-size:12px;color:#86868b;margin-top:2px'},p.vs.length===1?p.vs[0].cor:p.vs.length+(tam(p.vs[0])?' tamanhos':' cores'))));
   const r=h('button',{class:'rbs',type:'button','aria-label':'Adicionar à sacola',title:'Adicionar à sacola'},ico('bagplus',20));
   if(esg||(!ok&&!minha))r.disabled=true;
   r.onclick=async e=>{e.stopPropagation();e.preventDefault();
@@ -281,7 +291,10 @@ function card(p,onMudou){
     const j=await reservarN(p,1);r.classList.remove('carregando');r.disabled=false;
     if(j.ok){toast('Adicionado à sacola. Reservado por '+fmt(restante())+'.');onMudou()}
     else{toast(msgErro(j.erro));if(j.erro==='reservado'||j.erro==='esgotado')onMudou()}};
-  info.append(h('div','plinha',h('div','preco',esg?'':(p.varia?'a partir de ':'')+brl(p.preco_centavos)),r));
+  if(esg)info.append(h('div','plinha',h('button',{class:'enc',type:'button','aria-label':'Encomendar '+p.curto,onclick:e=>{e.stopPropagation();e.preventDefault();
+    /* familia: a cor se escolhe na pagina do produto */
+    if(p.vs&&p.vs.length>1)location.href=lnk(p);else encomendar(p.vs?p.vs[0]:p)}},'Encomendar')));
+  else info.append(h('div','plinha',h('div','preco',(p.varia?'a partir de ':'')+brl(p.preco_centavos)),r));
   a.classList.add('clic');a.onclick=e=>{if(e.target.closest('button,a'))return;location.href=lnk(p)};
   a.append(f,info);return a}
 
@@ -349,42 +362,54 @@ function secoes(r,onMudou){const by=new Map();for(const p of r){if(!by.has(p.cat
   return w}
 async function home(){
   chrome('home');const R=$('r');iniciaCarrinho('home');
-  const F=F0();let PS=[];
+  const F=F0();let PS=[],ESG=[];
   const bi=h('input',{id:'q',type:'search',placeholder:'Buscar produtos',autocomplete:'off','aria-label':'Buscar produtos',enterkeyhint:'search'});
   const bx=h('button',{class:'x',type:'button','aria-label':'Limpar busca',hidden:true},ico('x',20));
   const busca=h('div','busca',ico('search',22),bi,bx);
   const fb=h('button',{class:'filtrar',type:'button','aria-haspopup':'dialog'},ico('sliders'),h('span',null,'Filtrar'),h('i',{hidden:true}),ico('chevr',20));
-  const ctl=h('div','ctl',busca,fb),cab=h('div',{class:'cat-cab',hidden:true}),lista=h('div',{id:'lista','aria-live':'polite'});
-  R.replaceWith(ctl);ctl.after(cab);cab.after(lista);
+  const ctl=h('div','ctl',busca,fb),abas=h('nav',{class:'abas','aria-label':'Produtos',hidden:true}),cab=h('div',{class:'cat-cab',hidden:true}),lista=h('div',{id:'lista','aria-live':'polite'});
+  R.replaceWith(ctl);ctl.after(abas);abas.after(cab);cab.after(lista);
   const catAtual=()=>{try{return catSlug(new URLSearchParams(location.search).get('c')||'')}catch(e){return''}};
-  let CAT=catAtual();
-  const qs=c=>{const q=new URLSearchParams(location.search);if(c)q.set('c',c);else q.delete('c');const s=q.toString();return location.pathname+(s?'?'+s:'')+location.hash};
+  const abaAtual=()=>{try{return new URLSearchParams(location.search).get('aba')==='encomenda'}catch(e){return false}};
+  let CAT=catAtual(),ABA=abaAtual();
+  const qs=(c,aba)=>{const q=new URLSearchParams(location.search);if(c)q.set('c',c);else q.delete('c');if(aba)q.set('aba','encomenda');else q.delete('aba');const s=q.toString();return location.pathname+(s?'?'+s:'')+location.hash};
   const nProd=l=>l.reduce((n,p)=>n+(p.vs?p.vs.length:1),0);
-  window.__vaiCat=c=>{history.pushState({c},'',qs(c));CAT=c;const x=PS.find(p=>catSlug(p.cat)===c);Object.assign(F,F0());bi.value='';rastro('filtro',{extra:{categoria:x?x.cat:c}});desenha();scrollTo(0,0)};
-  addEventListener('popstate',()=>{CAT=catAtual();desenha();scrollTo(0,0)});
+  window.__vaiCat=c=>{history.pushState({c},'',qs(c));CAT=c;ABA=false;const x=PS.find(p=>catSlug(p.cat)===c);Object.assign(F,F0());bi.value='';rastro('filtro',{extra:{categoria:x?x.cat:c}});desenha();scrollTo(0,0)};
+  /* troca de aba; a busca digitada continua valendo */
+  const vaiAba=on=>{history.pushState({},'',qs('',on));CAT='';ABA=on;const q=F.q;Object.assign(F,F0(),{q});desenha();scrollTo(0,0)};
+  const irAba=on=>e=>{e.preventDefault();vaiAba(on)};
+  addEventListener('popstate',()=>{CAT=catAtual();ABA=abaAtual();desenha();scrollTo(0,0)});
   const pe=h('section','pedir',h('h2',null,'Não achou o que queria?'),h('p',null,'Encomende um produto e respondemos pelo WhatsApp.'),h('button',{class:'bt sec',type:'button',onclick:abrePedir},'Encomendar produto'));
   lista.after(pe);
   function desenha(){
     const n=nFiltros(F),bd=fb.querySelector('i');bd.hidden=!n;bd.textContent=n;bx.hidden=!F.q;
     lista.textContent='';cab.textContent='';cab.hidden=!CAT;
+    const enc=ABA&&ESG.length>0;abas.hidden=!ESG.length||!!CAT;fb.hidden=enc;ctl.classList.toggle('so',enc);pe.hidden=enc;
+    abas.textContent='';if(!abas.hidden)abas.append(h('a',{href:qs(''),'aria-current':enc?null:'page',onclick:irAba(false)},'Loja'),h('a',{href:qs('',true),'aria-current':enc?'page':null,onclick:irAba(true)},'Sob encomenda'));
+    if(enc){cab.hidden=true;const r=filtra(ESG,Object.assign(F0(),{q:F.q,ordem:'rel'}));
+      lista.append(h('p','aba-nota','Estes esgotaram. Toque em Encomendar e avisamos pelo WhatsApp se voltarem, sem compromisso.'));
+      if(!r.length){lista.append(h('div','vazio','Nenhum produto encontrado.',h('div',null,h('button',{class:'bt sec',type:'button',onclick:()=>{F.q='';bi.value='';desenha()}},'Limpar busca'))));return}
+      const g=h('div','grade');for(const p of r)g.append(card(p,recarrega));lista.append(g);return}
+    /* nada a venda, mas existe na aba: link curto para ela */
+    const naAba=q=>{const n=filtra(ESG,Object.assign(F0(),{q})).length;return n?h('p','aba-dica',h('a',{class:'link',href:qs('',true),onclick:irAba(true)},n===1?'Ver 1 produto sob encomenda':'Ver '+n+' produtos sob encomenda')):null};
     const BASE=CAT?PS.filter(p=>catSlug(p.cat)===CAT):PS;
-    if(CAT){const nome=BASE[0]?BASE[0].cat:'Categoria';
+    if(CAT){const nome=BASE[0]?BASE[0].cat:ORDEM_CAT.find(c=>catSlug(c)===CAT)||'Categoria';
       cab.append(h('a',{class:'cat-volta',href:qs(''),onclick:e=>{e.preventDefault();history.pushState({},'',qs(''));CAT='';desenha();scrollTo(0,0)}},'‹ Voltar para a loja'),
         h('div','cat-t',h('h1',null,nome),PS.length?h('span','sec-n',BASE.length+(BASE.length===1?' produto':' produtos')):null))}
-    if(!PS.length){lista.append(h('div','vazio','Em breve, novidades por aqui.'));return}
-    if(CAT&&!BASE.length){lista.append(h('div','vazio','Nenhum produto nesta categoria.'));return}
+    if(!PS.length){lista.append(h('div','vazio','Em breve, novidades por aqui.',naAba(F.q)));return}
+    if(CAT&&!BASE.length){lista.append(h('div','vazio','Nenhum produto à venda nesta categoria.',naAba(ORDEM_CAT.find(c=>catSlug(c)===CAT)||CAT)));return}
     const r=filtra(BASE,F);
-    if(!r.length){lista.append(h('div','vazio','Nenhum produto encontrado.',h('div',null,h('button',{class:'bt sec',type:'button',onclick:()=>{Object.assign(F,F0());bi.value='';desenha()}},'Limpar busca e filtros'))));return}
+    if(!r.length){lista.append(h('div','vazio','Nenhum produto encontrado.',F.q?naAba(F.q):null,h('div',null,h('button',{class:'bt sec',type:'button',onclick:()=>{Object.assign(F,F0());bi.value='';desenha()}},'Limpar busca e filtros'))));return}
     if(!CAT&&!F.q&&!nFiltros(F)){lista.append(secoes(r,recarrega));return}
     const g=h('div','grade');for(const p of r)g.append(card(p,recarrega));lista.append(g)}
-  async function recarrega(){try{const ps=await get();if(ps){PS=agrupa(ps);desenha()}}catch(e){}}
+  async function recarrega(){try{const ps=await get();if(ps){PS=agrupa(aVenda(ps));ESG=sobEncomenda(ps);desenha()}}catch(e){}}
   let buscou=false;bi.oninput=()=>{if(!buscou&&bi.value){buscou=true;rastro('busca')}F.q=bi.value;desenha()};bx.onclick=()=>{bi.value='';F.q='';desenha();bi.focus()};
   fb.onclick=()=>abreFiltros(CAT?PS.filter(p=>catSlug(p.cat)===CAT):PS,F,T=>{Object.assign(F,T);rastro('filtro',{extra:{marca:[...T.marcas].join(','),categoria:[...T.cats].join(','),ordem:T.ordem,fav:T.fav?1:0}});desenha()});
   window.__favMudou=()=>{if(F.fav)desenha()};
   lista.append(h('div','vazio','Carregando...'));
-  try{await pronto();PS=await get();if(!PS)throw 0;PS=agrupa(PS);desenha()}catch(e){lista.textContent='';lista.append(h('div','vazio','Não foi possível carregar os produtos.'))}
+  try{await pronto();PS=await get();if(!PS)throw 0;ESG=sobEncomenda(PS);PS=agrupa(aVenda(PS));desenha()}catch(e){lista.textContent='';lista.append(h('div','vazio','Não foi possível carregar os produtos.'))}
   addEventListener('uf-expirou',recarrega);
-  setInterval(()=>{if(lista.querySelector('.tag')&&!document.hidden)recarrega()},30000);
+  setInterval(()=>{if(!ABA&&lista.querySelector('.tag')&&!document.hidden)recarrega()},30000);
 }
 
 /* ---------- tela cheia com zoom ---------- */
@@ -445,7 +470,9 @@ function encomendar(p){
 async function produto(){
   chrome('produto');const R=$('r');iniciaCarrinho('produto');
   const sp=new URLSearchParams(location.search),slug=ALIAS[sp.get('p')]||sp.get('p');let p,rel=null,poll=null,busca=false,abriuEnc=false,GRP=null,GV=null,cur=slug,ultSlug=null,kAt=0;
-  const carregaG=async()=>{const ps=await get(),vs=ordCor((ps||[]).filter(x=>x.grp===GRP));if(!vs.length)return false;GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
+  const carregaG=async()=>{const ps=await get(),fam=(ps||[]).filter(x=>x.grp===GRP);if(!fam.length)return false;
+    /* cor esgotada sai da escolha, menos a do link aberto ou a que esta na tela; familia toda esgotada abre inteira, com Encomendar */
+    const vs=ordCor(aVenda(fam).length?fam.filter(x=>x.estoque>0||x.slug===slug||x.slug===cur):fam);GV=vs;p=vs.find(x=>x.slug===cur)||vs.find(x=>x.disponivel>0)||vs[0];cur=p.slug;return true};
   const carrega=async()=>{if(!slug)return false;
     if(GRP)return carregaG();
     const g0=grupoDe(slug);if(g0){GRP=g0;return carregaG()}
@@ -504,7 +531,7 @@ async function produto(){
         c.onclick=()=>{vsel=v;[...cs.children].forEach(x=>x.setAttribute('aria-pressed',x===c));if(v.preco_centavos!=null)preco.textContent=brl(v.preco_centavos);sync()};cs.append(c)}
       w.append(cs);d.append(w)}
     if(GRP&&GV.length>1){const w=h('div','vars',h('h3',null,tam(p)?'Tamanho':'Cor')),cs=h('div','chips');
-      for(const v of GV){const on=v.slug===p.slug,dis=!(v.disponivel>0)&&!meu(v)&&!on;
+      for(const v of GV){const on=v.slug===p.slug,dis=!(v.disponivel>0)&&!meu(v)&&!on&&GV.some(x=>x.estoque>0);
         const c=h('button',{class:'chip',type:'button','aria-pressed':on,'aria-label':(tam(v)?'Tamanho ':'Cor ')+v.cor,disabled:dis},v.cor+(v.estoque<=0?(tam(v)?' \u00b7 esgotado':' \u00b7 esgotada'):(v.disponivel<=0&&!meu(v)?' \u00b7 reservada':'')));
         c.setAttribute('aria-pressed',String(on));c.onclick=()=>{if(on)return;cur=v.slug;p=v;history.replaceState(null,'','?p='+encodeURIComponent(v.slug));desenha(kAt)};cs.append(c)}
       w.append(cs);d.append(w)}
