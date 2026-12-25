@@ -1,7 +1,8 @@
 /* Finds USA - loja. APIs: Supabase Edge Functions. */
 const FN='https://zjblxxwpfgrpjtpduyvm.supabase.co/functions/v1/';
 const API=FN+'checkout',CART=FN+'carrinho',ENC=FN+'encomendar',SOL=FN+'solicitar',RAS=FN+'rastro';
-const RETIRADA='Retirada em Sorocaba a partir de 04/01. Também entregamos: o frete é combinado depois pelo WhatsApp.';
+/* aviso de retirada e envio: aparece em TODOS os produtos, na sacola e nos termos. Para mudar, mude so aqui. */
+const RETIRADA='Retirada em Sorocaba a partir de 04/01. Para enviar a outro lugar do Brasil, é preciso cotar o frete.';
 const brl=c=>(c/100).toLocaleString('pt-BR',{style:'currency',currency:'BRL'});
 const $=id=>document.getElementById(id);
 const norm=s=>String(s||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
@@ -36,6 +37,8 @@ function ico(n,s=24){const d=document.createElement('div');
    Com tratamento (fotos.js): usa img/t/<slug>.webp. Sem tratamento: a foto original, enquadrada sozinha:
    fundo branco vira recorte sobre a cor do cartao; foto na mao preenche o cartao. O produto nunca e alterado. */
 const arq=u=>{try{return decodeURIComponent(String(u).split(/[?#]/)[0].split('/').pop())}catch(e){return ''}};
+/* versao das fotos: vem do ?v= do fotos.js, para a foto refeita nao ficar presa na memoria do celular */
+const VF=(()=>{const l=document.querySelector('link[data-js][href^="fotos.js"]'),m=l&&l.getAttribute('href').match(/\?v=[\w-]+/);return m?m[0]:''})();
 const tratada=u=>typeof FOTOS!=='undefined'&&FOTOS[arq(u)]||null;
 function enquadra(i,gal){let c='t-f';
   try{const n=24,k=document.createElement('canvas');k.width=k.height=n;const x=k.getContext('2d');x.drawImage(i,0,0,n,n);const d=x.getImageData(0,0,n,n).data;let b=0,t=0;
@@ -44,7 +47,9 @@ function enquadra(i,gal){let c='t-f';
   const pr=i.naturalWidth/i.naturalHeight;if(gal&&c==='t-f'&&(pr<.72||pr>1.4))c='t-c';
   i.classList.remove('t-auto');i.classList.add(c)}
 function imgT(u,alt,o){o=o||{};const t=tratada(u);
-  if(t)return h('img',{class:'t-'+t[1],src:'img/t/'+t[0]+'.webp',alt:alt||'',loading:o.ja?null:'lazy',decoding:'async'});
+  if(t){const w=h('img',{class:'t-'+t[1],src:'img/t/'+t[0]+'.webp'+VF,alt:alt||'',loading:o.ja?null:'lazy',decoding:'async'});
+    /* a foto nao chegou (internet ruim): pede mais uma vez; se falhar de novo, usa a original do banco */
+    w.onerror=()=>{w.onerror=()=>{w.onerror=null;w.className='t-c';w.src=u};setTimeout(()=>{w.src='img/t/'+t[0]+'.webp?r='+Date.now().toString(36)},900)};return w}
   const i=h('img',{class:'t-auto',alt:alt||'',loading:o.ja||o.espera?null:'lazy',decoding:'async',crossorigin:'anonymous'});
   i.onload=()=>enquadra(i,o.gal);
   i.onerror=()=>{if(i.crossOrigin!==null){i.removeAttribute('crossorigin');i.src=u}else{i.onerror=null;i.classList.remove('t-auto')}};
@@ -135,8 +140,8 @@ function agrupa(ps){const out=[],G=new Map();
 /* ---------- favoritos ---------- */
 const favs=()=>{try{return new Set(JSON.parse(localStorage.getItem('uf_fav')||'[]'))}catch(e){return new Set()}};
 function togFav(slug){const s=favs();s.has(slug)?s.delete(slug):s.add(slug);localStorage.setItem('uf_fav',JSON.stringify([...s]));return s.has(slug)}
-function favBtn(p){const b=h('button',{class:'fav',type:'button','aria-label':'Favoritar '+p.curto,'aria-pressed':favs().has(p.slug)},ico('heart',22));
-  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();b.setAttribute('aria-pressed',togFav(p.slug));if(window.__favMudou)window.__favMudou()};return b}
+function favBtn(p){const b=h('button',{class:'fav',type:'button','data-fav':p.slug,'aria-label':'Favoritar '+p.curto,'aria-pressed':favs().has(p.slug)},ico('heart',22));
+  b.onclick=ev=>{ev.preventDefault();ev.stopPropagation();const on=togFav(p.slug);b.setAttribute('aria-pressed',on);/* o mesmo produto pode estar em dois lugares da pagina */for(const o of document.querySelectorAll('.fav'))if(o.dataset.fav===p.slug)o.setAttribute('aria-pressed',on);if(window.__favMudou)window.__favMudou()};return b}
 
 /* ---------- carrinho (estado no servidor; o navegador guarda so o id) ---------- */
 function carrinhoId(){let id=localStorage.getItem('uf_carrinho');if(!id){id=crypto.randomUUID();localStorage.setItem('uf_carrinho',id)}return id}
@@ -432,7 +437,7 @@ function secBlocos(ps){const l=[];for(const b of MARCA.blocos){const p=oferta(ps
   if(!l.length)return null;
   return h('section','secao blocos'+(l.length===1?' um':''),l.map(([b,p],i)=>{const e=h('a',{class:'bloco-d'+(i?' claro':''),href:lnk(p)});if(!i)e.innerHTML=CURVA;
     e.append(h('div','im',imgT(p.imagens[0],'')),h('div','tt',titulo(b.titulo[0],b.titulo[1]),h('p',null,b.texto),h('span','bt'+(i?'':' cl'),b.botao,ico('arrow',19))));return e}))}
-const secVant=()=>h('section','secao vant',[['pin','Retirada em Sorocaba',RETIRADA.split('. ')[0].replace('Retirada em Sorocaba a','A')],['pix','Pague com Pix','O preço que você vê é o do Pix'],['fala','Fale pelo WhatsApp','Frete e encomendas são combinados por lá']].map(([i,t,x])=>h('div',null,ico(i,27),h('b',null,t),h('span',null,x))));
+const secVant=()=>h('section','secao vant',[['pin','Retirada em Sorocaba',RETIRADA.split('. ')[0].replace('Retirada em Sorocaba a','A')],['pix','Pague com Pix','O preço que você vê é o do Pix'],['fala','Fale pelo WhatsApp','Frete e encomendas são cotados por lá']].map(([i,t,x])=>h('div',null,ico(i,27),h('b',null,t),h('span',null,x))));
 function secoes(r,onMudou){const w=h('div','secoes');
   for(const [c,l] of porCat(r)){const pouco=l.length<=2,t=h('div',pouco?'grade pouco n'+l.length:'trilho');for(const p of l)t.append(card(p,onMudou,l.length===1));
     w.append(h('section',{class:'secao',id:'c-'+catSlug(c)},h('div','sec-t',h('h2',null,c),pouco?null:h('a',Object.assign({class:'sec-v'},irCat(c)),'Ver '+(l.length>9?'os '+l.length:'todos'),ico('arrow',17))),t))}
@@ -521,7 +526,8 @@ function lightbox(imgs,i){
   const zoom=(ns,cx,cy)=>{ns=Math.max(1,Math.min(4,ns));const r=lb.getBoundingClientRect(),px=cx-r.left-r.width/2,py=cy-r.top-r.height/2;
     x=px-(px-x)*ns/s;y=py-(py-y)*ns/s;s=ns;if(s===1){x=0;y=0}lim();ap()};
   const dist=()=>{const [a,b]=[...ps.values()];return Math.hypot(a.x-b.x,a.y-b.y)};
-  lb.onpointerdown=e=>{lb.setPointerCapture(e.pointerId);ps.set(e.pointerId,{x:e.clientX,y:e.clientY});mv=false;if(ps.size===2){d0=dist();s0=s}};
+  /* o X fica fora da captura do toque: senao o toque nele vai para a foto e ela nao fecha */
+  lb.onpointerdown=e=>{if(e.target.closest('.fechar'))return;lb.setPointerCapture(e.pointerId);ps.set(e.pointerId,{x:e.clientX,y:e.clientY});mv=false;if(ps.size===2){d0=dist();s0=s}};
   lb.onpointermove=e=>{const p=ps.get(e.pointerId);if(!p)return;
     if(ps.size===2){p.x=e.clientX;p.y=e.clientY;const [a,b]=[...ps.values()];zoom(s0*dist()/d0,(a.x+b.x)/2,(a.y+b.y)/2);mv=true}
     else if(s>1){x+=e.clientX-p.x;y+=e.clientY-p.y;p.x=e.clientX;p.y=e.clientY;lim();ap();mv=true}
@@ -653,7 +659,8 @@ async function produto(){
     const {origem,desc}=partes(p),dets=h('div','dets');
     const sec=(t,txt,open)=>dets.append(h('details',{class:'sec',open:!!open},h('summary',null,t,ico('chevd',20)),h('div','t',txt)));
     if(desc)sec('Descrição',desc,true);if(origem)sec('Origem',origem);
-    const [ret,...ent]=RETIRADA.split('. ');if(!esg)d.append(h('div','retira',ico('pin',22),h('div',null,h('b',null,ret),h('span',null,ent.join('. ')))));
+    const [ret,...ent]=RETIRADA.split('. ');/* esgotado (encomenda) tem o mesmo aviso, so sem a data deste lote */
+    d.append(h('div','retira',ico('pin',22),h('div',null,h('b',null,esg?ret.split(' a partir')[0]:ret),h('span',null,ent.join('. ')))));
     d.append(dets);
     /* acoes */
     const ac=h('div','barra');
@@ -724,9 +731,9 @@ function validaEnd(d){const t=k=>String(d[k]||'').replace(/\p{C}/gu,' ').replace
   if(!UFS.includes(t('uf').toUpperCase()))r.push('uf');return r}
 const FORA='Este produto saiu de venda. Remova-o para continuar.',temVencido=()=>ESTADO.itens.some(venceu);
 const retiraBox=()=>h('div','retira',ico('pin',22),h('div',null,RETIRADA));
-const entregaBox=()=>h('div','retira',ico('pin',22),h('div',null,'Entrega: você paga agora só os produtos. O frete é combinado depois pelo WhatsApp.'));
+const entregaBox=()=>h('div','retira',ico('pin',22),h('div',null,'Entrega: você paga agora só os produtos. O frete é cotado à parte, pelo WhatsApp.'));
 const resumoLinhas=modo=>[h('div','lns',h('span',null,'Subtotal'),h('span',null,brl(ESTADO.total))),
-  ...(modo==='retirada'?[h('div','lns',h('span',null,'Retirada'),h('span',null,'Grátis'))]:modo==='entrega'?[h('div','lns',h('span',null,'Entrega'),h('span',null,'Frete a combinar'))]:[]),
+  ...(modo==='retirada'?[h('div','lns',h('span',null,'Retirada'),h('span',null,'Grátis'))]:modo==='entrega'?[h('div','lns',h('span',null,'Entrega'),h('span',null,'Frete a cotar'))]:[]),
   h('div','lns tot',h('span',null,modo==='entrega'?'Total dos produtos':'Total'),h('span',null,brl(ESTADO.total)))];
 
 async function sacola(){
@@ -736,7 +743,7 @@ async function sacola(){
     ENCERRADO=true;ESTADO={itens:[],expira:null,offset:0,total:0};pinta();localStorage.removeItem('uf_carrinho');localStorage.removeItem('uf_exp');
     R.className='pg';R.textContent='';
     const ent=localStorage.getItem('uf_modo')==='entrega';
-    R.append(h('div','ok-tela',h('div','ci',ico('check',44)),h('h1',null,'Pagamento em confirmação'),h('p',null,ent?'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar o frete e a entrega.':'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar a retirada em Sorocaba.'),h('a',{class:'bt bloco',href:'./',style:'max-width:360px;margin:0 auto'},'Voltar à loja')));
+    R.append(h('div','ok-tela',h('div','ci',ico('check',44)),h('h1',null,'Pagamento em confirmação'),h('p',null,ent?'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para cotar o frete e combinar a entrega.':'Obrigado! Assim que for aprovado, entraremos em contato pelo WhatsApp para combinar a retirada em Sorocaba.'),h('a',{class:'bt bloco',href:'./',style:'max-width:360px;margin:0 auto'},'Voltar à loja')));
     return}
   let repetiu=false,denovo=0,rascunho=null,endRasc=null,modo=localStorage.getItem('uf_modo')==='entrega'?'entrega':'retirada';
   const etapa2=()=>location.hash==='#dados';
@@ -771,7 +778,7 @@ async function sacola(){
       wrap.append(h('div','nome',mc.exib),h('div','preco',brl(i.preco_centavos)),h('div','lin',st,rm));
       if(venceu(i))wrap.append(h('div',{class:'msg',role:'alert'},FORA));
       s1.append(h('div','item',h('a',{href:'produto.html?p='+encodeURIComponent(i.slug)},foto(i.imagem,i.nome)),wrap))}
-    s1.append(h('div','blk',h('h2',null,'Entrega ou retirada'),h('p','nota','Na próxima etapa você escolhe retirar em Sorocaba (grátis) ou receber em casa, com o frete combinado depois pelo WhatsApp.')),
+    s1.append(h('div','blk',h('h2',null,'Entrega ou retirada'),h('p','nota','Na próxima etapa você escolhe retirar em Sorocaba (grátis) ou receber em casa, com o frete cotado à parte, pelo WhatsApp.')),
       h('div','blk',h('h2',null,'Resumo do pedido'),...resumoLinhas(''),retiraBox()));
     const fin=h('button',{class:'bt bloco go',type:'button',disabled:temVencido(),onclick:()=>{if(temVencido()){desenha();return}location.hash='dados'}},...rot('Finalizar compra'));
     s1.append(h('div','barra-fix',fin),h('div',{style:'text-align:center;margin-top:8px'},h('a',{class:'link',href:'./'},'Continuar comprando')),h('div','espaco m'));
@@ -815,7 +822,7 @@ async function sacola(){
     s2.append(f);
     /* como receber */
     const opR=h('button',{type:'button',class:'opc',role:'radio'},h('span','r'),h('span','ot',h('b',null,'Retirada em Sorocaba')),h('em',null,'Grátis')),
-      opE=h('button',{type:'button',class:'opc',role:'radio'},h('span','r'),h('span','ot',h('b',null,'Entrega'),h('small',null,'Frete combinado depois pelo WhatsApp')),h('em',null,'A combinar')),
+      opE=h('button',{type:'button',class:'opc',role:'radio'},h('span','r'),h('span','ot',h('b',null,'Entrega'),h('small',null,'Frete cotado à parte, pelo WhatsApp')),h('em',null,'A cotar')),
       modoBox=h('div'),resL=h('div');
     function aplicaModo(){
       opR.className='opc'+(modo==='retirada'?' on':'');opE.className='opc'+(modo==='entrega'?' on':'');
@@ -855,7 +862,7 @@ async function sacola(){
     function termosFolha(){
       const ac=h('input',{type:'checkbox',id:'aceite'}),
         go=h('button',{class:'bt bloco go',type:'button',disabled:true},...rot('Continuar para o pagamento')),
-        corpo=h('div',null,h('p','ex','Os produtos vêm dos EUA, em poucas unidades, e não fazemos troca nem devolução.'+(modo==='entrega'?' O frete é combinado depois pelo WhatsApp.':'')),
+        corpo=h('div',null,h('p','ex','Os produtos vêm dos EUA, em poucas unidades, e não fazemos troca nem devolução.'+(modo==='entrega'?' O frete é cotado à parte, pelo WhatsApp.':'')),
           h('label',{class:'aceite',for:'aceite'},ac,h('span',null,'Li e concordo com os ',h('a',{href:'termos.html',target:'_blank',rel:'noopener'},'termos de compra'),'.')));
       const fo=folha('Antes de pagar',corpo,[go]);
       ac.onchange=()=>{go.disabled=!ac.checked};
@@ -891,7 +898,7 @@ async function sacola(){
 
 function termos(){
   chrome('termos');const R=$('r');R.className='pg';R.textContent='';
-  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.','Retirada a partir de 04/01.'].map(t=>h('li',null,ico('check',20),h('span',null,t)))),
+  R.append(h('h1',null,'Termos de compra'),h('ul','termos',...['Os produtos são trazidos dos Estados Unidos, em poucas unidades.','Não fazemos troca nem devolução.','Confira o produto na hora da retirada em Sorocaba.','O pagamento é processado pela InfinitePay.',...RETIRADA.split('. ').map(x=>x.replace(/\.?$/,'.'))].map(t=>h('li',null,ico('check',20),h('span',null,t)))),
     h('h2',{id:'privacidade',class:'priv-t'},'Privacidade'),
     h('div','priv-c',...['Registramos, sem identificar você, as páginas e os produtos que abre, as cores que toca, o que coloca e tira da sacola, de onde você chegou (por exemplo, um link do Instagram) e o tipo de aparelho (celular, sistema e navegador).','Não registramos o que você digita (nome, WhatsApp, CEP, busca) nem o seu endereço de IP.','Usamos isso só para entender o que interessa e melhorar a loja.','Os dados ficam no nosso servidor, só a equipe vê e eles são apagados após 90 dias.','Nome, WhatsApp e endereço só são guardados quando você faz um pedido ou uma encomenda, para atender esse pedido.'].map(t=>h('p',null,t))));
   if(location.hash==='#privacidade'){const e=$('privacidade');e&&e.scrollIntoView()}}

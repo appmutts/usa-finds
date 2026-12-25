@@ -89,11 +89,14 @@ main{max-width:1232px;margin:0 auto;padding:4px 16px 48px}
 .card{display:flex;flex-direction:column;min-width:0;cursor:pointer}
 .foto{position:relative;aspect-ratio:4/5;background:linear-gradient(180deg,var(--card) 0 74%,var(--card2) 74%);border-radius:var(--r);overflow:hidden;display:block;isolation:isolate}
 .foto>a.fl{position:absolute;inset:0}
-/* fotos: r recorte em pe | p pendurado | m na mao | f foto inteira | w fundo branco sem tratamento | c inteira sem cortar */
+/* fotos: r recorte em pe | p pendurado | m na mao | e braco que entra pela esquerda | k braco que entra pelo canto de cima | b mao que entra por baixo, a esquerda | f foto inteira | w fundo branco sem tratamento | c inteira sem cortar */
 .foto img{position:absolute;inset:0;margin:auto;width:100%;height:100%;object-fit:cover}
 .foto img.t-r{inset:auto 0 11%;width:84%;height:74%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.22))}
 .foto img.t-p{inset:0 0 auto;width:86%;height:86%;object-fit:contain;object-position:50% 0;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.22))}
 .foto img.t-m{inset:auto 0 0 auto;width:94%;height:auto;max-height:94%;object-fit:contain;object-position:100% 100%;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.2))}
+.foto img.t-e{inset:auto auto 9% 0;width:90%;height:84%;object-fit:contain;object-position:0 100%;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.2))}
+.foto img.t-k{inset:0 auto auto 0;width:92%;height:88%;object-fit:contain;object-position:0 0;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.2))}
+.foto img.t-b{inset:auto auto 0 0;width:92%;height:78%;object-fit:contain;object-position:0 100%;filter:drop-shadow(-6px 9px 8px rgb(60 30 20/.2))}
 .foto img.t-w{inset:6% 0 auto;width:88%;height:86%;object-fit:contain;mix-blend-mode:multiply}
 .foto img.t-c{object-fit:contain}
 img.t-auto{opacity:0}
@@ -198,6 +201,9 @@ img.t-auto{opacity:0}
 .gal .slide img.t-r{inset:auto 0 9%;width:82%;height:80%;object-fit:contain;object-position:50% 100%;filter:drop-shadow(-10px 14px 12px rgb(60 30 20/.26))}
 .gal .slide img.t-p{inset:0 0 auto;width:86%;height:91%;object-fit:contain;object-position:50% 0;filter:drop-shadow(-10px 14px 12px rgb(60 30 20/.26))}
 .gal .slide img.t-m{inset:auto 0 0 auto;width:92%;height:90%;object-fit:contain;object-position:100% 100%}
+.gal .slide img.t-e{inset:auto auto 9% 0;width:88%;height:84%;object-fit:contain;object-position:0 100%}
+.gal .slide img.t-k{inset:0 auto auto 0;width:88%;height:90%;object-fit:contain;object-position:0 0}
+.gal .slide img.t-b{inset:auto auto 0 0;width:88%;height:84%;object-fit:contain;object-position:0 100%}
 .gal .slide img.t-w,.gal .slide img.t-c{object-fit:contain}.gal .slide img.t-w{mix-blend-mode:multiply}
 .gal .slide:has(.t-w){background:var(--card)}
 .gal .slide.vazia{cursor:default;color:var(--mut);font-size:15px;display:flex;align-items:center;justify-content:center}

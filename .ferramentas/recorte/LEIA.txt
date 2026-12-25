@@ -1,0 +1,5 @@
+Como tirar o fundo de foto tirada na mao (usado em 25/12 em 95 fotos). O produto nunca e alterado: so sai o que esta em volta.
+Ordem: masc.py (mascara simples) -> masc3.py (BiRefNet, mais fina) -> samr.py (SAM: separa a mao do produto) -> monta.py (junta, pela receita de cada foto em cfg.py) -> aplica.py (grava img/t e fotos.js).
+Modelos (fora do repo): github.com/danielgatis/rembg, release v0.0.0: BiRefNet-general-bb_swin_v1_tiny-epoch_232.onnx, vit_b-encoder-quant.onnx e vit_b-decoder-quant.onnx.
+Os caminhos nos scripts sao os da maquina onde rodou (/home/user/w); ajuste antes de usar. Depois, rode node .ferramentas/montar-paginas.mjs.
+Foto com fundo branco continua no .ferramentas/tratar-fotos.py.
