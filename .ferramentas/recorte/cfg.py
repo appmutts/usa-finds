@@ -76,3 +76,7 @@ e('kipling-mochila-cor-rose-brilho-laco',tira=[(.48,0,.55,.247),(.885,0,1,1)])
 P['kate-spade-carteira-preta-corrente-dourada']['so']=[[(.1,.39),(.3,.392),(.6,.415),(.95,.44),(.98,.45),(.98,.66),(.8,.682),(.5,.692),(.44,.667),(.1,.655)]]
 P['kate-spade-carteira-vermelha-corrente-dourada'].pop('t')
 for s in ['coach-mini-ombro-camurca-croco-marrom','coach-mini-ombro-monograma-caramelo']:P[s]['t']='k'
+P['nerds-very-berry']={'h':1,'tira':[[(0,0),(.12,0),(.135,.3),(.15,.42),(.14,.7),(.17,1),(0,1)]]}
+P['nerds-very-berry']={'h':1,'tira':[[(0,.3),(.19,.3),(.2,.42),(.216,.5),(.216,.66),(.205,.74),(0,.74)]]}
+P['nerds-rainbow']={}
+P['rhode-glazing-mist-tam-80ml']['cheio']=.55

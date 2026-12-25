@@ -24,7 +24,8 @@ def faz(s,c,sam=None):
     if c.get('h'):
         q=comps(S,c.get('thr',.12));pts=cv2.findNonZero(q.astype('uint8'));r=np.zeros((H,W),'uint8');cv2.fillConvexPoly(r,cv2.convexHull(pts),1)
         a=np.maximum(b,cv2.erode(q.astype('float32'),np.ones((5,5))))*liso(r,.9)
-        if c.get('cheio'):a=np.maximum(a,liso(r,.9))
+        if c.get('cheio'):
+            z=liso(r,.9);ys=np.where(r.any(1))[0];z[:int(ys[0]+(ys[-1]-ys[0])*(c['cheio']%1))]=0;a=np.maximum(a,z)   # dedo que o modelo comeu: enche o contorno (so da altura marcada para baixo)
         # reentrancia pequena que o modelo comeu na beira continua fora; dedo dentro do contorno fica
     elif c.get('dil'):
         k=c['dil'];a=b*liso(cv2.dilate(S.astype('uint8'),cv2.getStructuringElement(2,(2*k+1,)*2)),1.5)

@@ -82,7 +82,7 @@ const FOTOS={
 "natures-bounty-hair-skin-nails-80-1.jpg":["natures-bounty-hair-skin-nails-80","r",0.428],
 "natures-bounty-hair-skin-nails-biotina-2500-80-1.jpg":["natures-bounty-hair-skin-nails-biotina-2500-80","r",0.422],
 "nerds-cherry-lemonade.jpg":["nerds-cherry-lemonade","r",0.81],
-"nerds-rainbow.jpg":["nerds-rainbow","r",0.761],
+"nerds-rainbow.jpg":["nerds-rainbow","r",0.844],
 "nerds-very-berry.jpg":["nerds-very-berry","r",0.893],
 "neutrogena-lencos-demaquilantes-20-1.jpg":["neutrogena-lencos-demaquilantes-20","r",0.832],
 "neutrogena-lencos-demaquilantes-7-1.jpg":["neutrogena-lencos-demaquilantes-7","r",0.596],
