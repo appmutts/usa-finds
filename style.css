@@ -61,7 +61,7 @@ main{max-width:1232px;margin:0 auto;padding:4px 16px 48px}
 .busca input{flex:1;min-width:0;background:none;border:0;outline:0;font-size:16px;color:var(--ink);height:100%}
 .busca input::placeholder{color:var(--mut);opacity:1}
 .busca:focus-within{box-shadow:0 0 0 2px var(--ac)}
-.busca .x{background:none;border:0;padding:6px;cursor:pointer;color:var(--mut);display:flex}
+.busca .x{background:none;border:0;padding:0;width:44px;height:44px;margin-right:-12px;align-items:center;justify-content:center;flex:none;cursor:pointer;color:var(--mut);display:flex}
 .busca input::-webkit-search-cancel-button,.busca input::-webkit-search-decoration{-webkit-appearance:none;display:none}
 .filtrar{display:flex;align-items:center;gap:8px;background:var(--clara);border:0;border-radius:99px;height:50px;padding:0 18px;cursor:pointer;font-weight:600}
 .filtrar svg:last-child{display:none}
@@ -106,7 +106,7 @@ img.t-auto{opacity:0}
 .card .info{padding:10px 0 0;display:flex;flex-direction:column;flex:1}
 .marca{color:var(--mut);font-size:14px;line-height:1.3;display:flex;justify-content:space-between;gap:8px}
 .marca span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;min-width:0}.marca b{color:var(--ac);font-weight:600;flex:none}
-.nome{font-size:16px;font-weight:500;line-height:1.3;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.nome{font-size:16px;font-weight:500;line-height:1.3;margin:2px 0 0;display:-webkit-box;-webkit-line-clamp:4;-webkit-box-orient:vertical;overflow:hidden}
 .cores{font-size:14px;color:var(--mut);margin-top:2px}
 .preco b{font-size:18px;font-weight:700;white-space:nowrap}.preco{line-height:1.25;font-variant-numeric:tabular-nums}.preco small{white-space:nowrap}.preco .ap{display:block}
 .plinha{display:flex;align-items:flex-end;justify-content:space-between;gap:6px;margin-top:auto;padding-top:8px;min-height:44px}
@@ -312,3 +312,15 @@ body.tem-barra footer.rod .rod-w{padding-bottom:calc(100px + env(safe-area-inset
 label input,label select{color:var(--ink)}
 .foto:has(.tag) img.t-r{height:68%}
 .palco.vazio-p{height:min(52vw,280px)}
+
+/* alvo de toque de 44 px sem mudar o desenho */
+.rbs::before{content:"";position:absolute;inset:-4px}
+.res a,.nota-tr a,.rod .priv a{padding:13px 6px;margin:-13px -6px}
+html{overflow-anchor:none}
+@media(max-width:899px){html:has(body.tem-barra){scroll-padding-bottom:110px}}
+/* celular antigo, sem unidade de container: medidas pela tela */
+@supports not (width:1cqw){
+ .gg{top:23vw;font-size:26.5vw}.pz-p{height:min(75vw,380px)}.pz-c{height:min(47vw,240px);bottom:9vw}
+ .pz-e{height:min(53vw,270px);width:25vw;bottom:6vw;left:3vw}.pz-d{height:min(40vw,200px);width:19vw;bottom:5vw;right:4vw}
+ .pz-e::before,.pz-d::before,.pz-c::before{display:none}
+ @media(min-width:760px){.gg{top:55px;font-size:min(23vw,290px)}.pz-p{height:440px}.pz-c{height:310px;bottom:45px}.pz-e{height:310px;width:18vw;left:11vw;bottom:30px}.pz-d{height:225px;width:15vw;right:15vw;bottom:25px}}}

@@ -8,7 +8,7 @@ Precisa de: pip install pillow numpy opencv-python-headless onnxruntime
 Modelo (127 MB, fora do repo): variavel MODELO, ou ~/.cache/finds-modelo.onnx. Para montar:
   npm pack @imgly/background-removal-node@1.4.5 && tar xzf imgly-background-removal-node-1.4.5.tgz
   e junte, na ordem, os "chunks" de /models/medium do dist/resources.json.
-tipos.json: tipo forcado, com '/capa' no fim para partir da capa.jpg. Tipos: u recorte de fundo liso | x sem tratamento | r recorte em pe no cartao | p recorte pendurado no topo (bolsa de alca) | m recorte na mao, canto direito | f foto inteira 4:5
+tipos.json: tipo forcado (ou {t, caixa:[x0,y0,x1,y1], branco:'vidro'|'furo'|'sombra', faixa}), com '/capa' no fim para partir da capa.jpg. Tipos: u recorte de fundo liso | x sem tratamento | r recorte em pe no cartao | p recorte pendurado no topo (bolsa de alca) | m recorte na mao, canto direito | f foto inteira 4:5
 """
 import sys, os, json, re
 import numpy as np, cv2, onnxruntime as ort
@@ -66,6 +66,37 @@ def retrato(im, m, frac=.68):
     X = min(max(x + w / 2 - cw / 2, 0), W - cw); Y = min(max(y + h / 2 - ch / 2, 0), H - ch)
     return Image.fromarray(o.clip(0, 255).astype('uint8')).crop((int(X), int(Y), int(X + cw), int(Y + ch)))
 
+def caixa(im, cx, frac=.86):
+    """foto na mao com o produto marcado a olho (caixa em fracoes da foto): enquadra em 4:5 sem desfocar nada; se faltar foto, completa a volta com o fundo desfocado"""
+    W, H = im.size; a = np.asarray(im).astype('float32'); x0, y0, x1, y1 = cx[0] * W, cx[1] * H, cx[2] * W, cx[3] * H
+    ch = max((y1 - y0) / frac, (x1 - x0) / frac / .8); cw = ch * .8; X, Y = (x0 + x1) / 2 - cw / 2, (y0 + y1) / 2 - ch / 2
+    if cw <= W: X = min(max(X, 0), W - cw)
+    if ch <= H: Y = min(max(Y, 0), H - ch)
+    M = np.array([[1, 0, -X], [0, 1, -Y]], 'float32'); sz = (int(cw), int(ch))
+    o = cv2.warpAffine(a, M, sz, flags=1, borderMode=cv2.BORDER_REPLICATE)
+    d = cv2.warpAffine(np.ones((H, W), 'float32'), M, sz)
+    if d.min() < 1:
+        g = cv2.GaussianBlur(cv2.warpAffine(a, M, sz, flags=1, borderMode=cv2.BORDER_REFLECT_101), (0, 0), cw * .05)
+        k = int(cw * .035); b = np.pad(d, 1, constant_values=1); q = cv2.distanceTransform((b > .5).astype('uint8'), 2, 5)[1:-1, 1:-1]
+        al = np.clip(q / k, 0, 1)[..., None]; o = o * al + g * (1 - al)
+    return Image.fromarray(o.clip(0, 255).astype('uint8'))
+
+def brancos(o, modo, faixa=1.):
+    """branco do fundo que ficou no recorte. vidro: lente vira translucida; furo: some; sombra: o halo cinza da volta vira sombra (so na faixa de baixo)"""
+    a = np.asarray(o).astype('float32').copy(); c = a[..., :3]; H, W = a.shape[:2]; mn, mx = c.min(2), c.max(2)
+    if modo in ('vidro', 'furo'):
+        n, l, st, _ = cv2.connectedComponentsWithStats(((mn > 232) & (a[..., 3] > 200)).astype('uint8'))
+        for k in range(1, n):
+            if st[k, 4] > W * H * .004:
+                e = cv2.GaussianBlur((l == k).astype('float32'), (0, 0), .8); a[..., 3] *= 1 - e * (.72 if modo == 'vidro' else 1)
+        return Image.fromarray(a.astype('uint8'), 'RGBA')
+    cinza = ((mx - mn < 14) & (mn > 125)) | (a[..., 3] < 40); cinza[:int(H * (1 - faixa))] = False
+    fora = np.pad(a[..., 3] < 40, 1, constant_values=True); g = np.pad(cinza, 1, constant_values=True).astype('uint8')
+    n, l = cv2.connectedComponents(g, connectivity=4); viz = np.isin(l, np.unique(l[fora & (g > 0)])) & (g > 0); viz = viz[1:-1, 1:-1]
+    e = cv2.GaussianBlur(viz.astype('float32'), (0, 0), .7); al = np.clip(1 - mn / 250, 0, 1) * a[..., 3]
+    a[..., 3] = a[..., 3] * (1 - e) + al * e; a[..., :3] = c * (1 - e[..., None])
+    return Image.fromarray(a.astype('uint8'), 'RGBA')
+
 def lista():
     try: return json.loads(re.search(r'\{.*\}', open(R + 'fotos.js', encoding='utf8').read(), re.S)[0])
     except Exception: return {}
@@ -73,12 +104,14 @@ def lista():
 F = lista(); os.makedirs(R + 'img/t', exist_ok=True)
 todos = sorted(s for s in os.listdir(R + 'p') if s not in json.load(open(R + '.ferramentas/grupos.json')))
 for s in sys.argv[1:] or [s for s in todos if NOMES.get(s, s + '-1.jpg') not in F]:
-    t0, _, dc = TIPO.get(s, '').partition('/')
+    op = TIPO.get(s, ''); op = op if isinstance(op, dict) else {'t': op}
+    t0, _, dc = op.get('t', '').partition('/')
     fonte = f'{R}p/{s}/capa.jpg' if dc else next(f for f in (f'{R}p/{s}/fotos/{s}-1.jpg', f'{R}p/{s}/capa.jpg') if os.path.exists(f))
     im = Image.open(fonte).convert('RGB'); m = mascara(im)
     t = t0 or ('r' if fundo_claro(im) else 'f')
     if t == 'x': F.pop(NOMES.get(s, s + '-1.jpg'), None); continue      # sem tratamento: usa a original
-    o = retrato(im, m) if t == 'f' else uniforme(im) if t == 'u' else recorte(im, m); t = 'r' if t == 'u' else t
+    o = caixa(im, op['caixa'], op.get('folga', .86)) if 'caixa' in op else retrato(im, m) if t == 'f' else uniforme(im) if t == 'u' else recorte(im, m); t = 'r' if t == 'u' else t
+    if 'branco' in op: o = brancos(o, op['branco'], op.get('faixa', 1))
     o.thumbnail((640, 760) if t == 'f' else (820, 900), Image.LANCZOS)
     o.save(f'{R}img/t/{s}.webp', quality=82, method=6)
     F[NOMES.get(s, s + '-1.jpg')] = [s, t, round(o.width / o.height, 3)]; print(t, s, o.size)

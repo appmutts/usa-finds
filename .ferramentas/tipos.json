@@ -5,6 +5,74 @@
 "elf-power-grip-gold-drip-setting-spray": "r",
 "marvis-jasmin-mint-creme-dental-75ml": "r",
 "mini-brands-really-works-vinyl-vitrolinha": "r",
-"pet-head-ultimutt-clean-300ml": "r/capa",
-"trader-joes-reusable-tote-bag": "r"
+"pet-head-ultimutt-clean-300ml": {
+"t": "r/capa",
+"branco": "sombra",
+"faixa": 0.2
+},
+"trader-joes-reusable-tote-bag": "r",
+"olaplex-3-7": {
+"t": "f",
+"caixa": [
+0.2,
+0.35,
+0.83,
+1
+]
+},
+"rabanne-fame-gummies": {
+"t": "f",
+"caixa": [
+0.02,
+0.24,
+0.98,
+0.86
+]
+},
+"coach-tote-camurca-caramelo": {
+"t": "f",
+"caixa": [
+0.1,
+0.05,
+0.98,
+0.99
+],
+"folga": 0.95
+},
+"mario-badescu-kit-5-mini-brumas": {
+"t": "f",
+"caixa": [
+0.02,
+0.05,
+0.95,
+0.95
+],
+"folga": 0.95
+},
+"coach-carteira-ziper-monograma-bege": {
+"t": "f",
+"caixa": [
+0.24,
+0.3,
+0.83,
+1
+]
+},
+"meta-adventurer-preto-transparente-standard": {
+"t": "r",
+"branco": "vidro"
+},
+"dyson-supersonic-travel-ceramic-pink": {
+"t": "r",
+"branco": "furo"
+},
+"owala-freesip-946ml-sweet-talk": {
+"t": "r",
+"branco": "sombra",
+"faixa": 0.12
+},
+"loreal-infallible-3-second-spray-fixador": {
+"t": "r",
+"branco": "sombra"
+}
 }
