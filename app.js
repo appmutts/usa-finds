@@ -56,8 +56,8 @@ function foto(url,alt){const f=h('div','foto');
 const precoTxt=(c,varia)=>[varia?h('small','ap','a partir de '):null,h('b',null,fmtP(c)),h('small',null,' no Pix')];
 
 /* ---------- marca, categoria (derivadas; o certo e campo no banco) ---------- */
-const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b','WHOOP','Mini Brands','Meta','Apple','Colgate','Anua','numbuzin','celimax','Abib','Marvis','Dyson',"Trader Joe's",'Starface'];
-const CAT={'garrafa-owala':'Casa','owala-freesip-946ml-sweet-talk':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
+const MARCAS=['Bath & Body Works','Lacoste','Kate Spade','Coach','Kipling','Owala','Gucci','Olaplex','Carolina Herrera','Rhode','Tower 28','Nerds','e.l.f.',"Victoria's Secret",'Rabanne','Jo Malone','Sephora','ONE/SIZE',"Nature's Bounty",'Pet Head','Neutrogena','Mario Badescu',"L'Oréal",'Tiger Balm','got2b','WHOOP','Mini Brands','Meta','Apple','Colgate','Anua','numbuzin','celimax','Abib','Marvis','Dyson',"Trader Joe's",'Starface','Tajín'];
+const CAT={'garrafa-owala':'Casa','tajin-clasico-menos-sodio-142g':'Casa','owala-freesip-946ml-sweet-talk':'Casa','gucci-flora':'Beleza','good-girl':'Beleza','olaplex-3-7':'Beleza','rhode-glazing-mist':'Beleza','rhode-highlighting-milk':'Beleza','tower28-sos-mini':'Beleza','nerds-rainbow':'Doces','nerds-very-berry':'Doces','nerds-cherry-lemonade':'Doces','produto-teste':'Casa','trader-joes-reusable-tote-bag':'Bolsas','lacoste-plissada-bege':'Bolsas','lacoste-plissada-verde-escuro':'Bolsas'};
 const GM='-cor-';
 const ORDEM_COR=['rhode-pocket-blush-cor-candy-apple','rhode-pocket-blush-cor-piggy','rhode-pocket-blush-cor-sprinkle','rhode-pocket-bronze-cor-pebble','rhode-pocket-bronze-cor-sip','rhode-pocket-bronze-cor-sunbed','rhode-pocket-bronze-cor-bake','rhode-pocket-bronze-cor-plunge','rhode-glazing-mist-tam-80ml','rhode-glazing-mist-tam-30ml','rhode-highlight-milk-cor-01','rhode-highlight-milk-cor-02','rhode-highlight-milk-cor-03','rhode-highlight-milk-cor-04','rhode-peptide-lip-tint-cor-jelly-bean','rhode-peptide-lip-tint-cor-ribbon','rhode-peptide-lip-tint-cor-toast','rhode-peptide-lip-tint-cor-salty-tan','rhode-peptide-lip-tint-cor-pretzel','rhode-peptide-lip-tint-cor-raspberry-jelly','rhode-peptide-lip-tint-cor-pbj','rhode-peptide-lip-tint-cor-espresso'];
 const ordCor=vs=>{const i=v=>{const k=ORDEM_COR.indexOf(v.slug);return k<0?1e9:k};return vs.slice().sort((a,b)=>i(a)-i(b))};
@@ -103,7 +103,8 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'dyson-airwrap-id-straight-wavy-plum-copper':PRAZO_LOTE,
   'dyson-supersonic-travel-ceramic-pink':PRAZO_LOTE,
   'apple-magic-mouse-usb-c-branco':PRAZO_LOTE,
-  'starface-lift-off-tiras-para-o-nariz-8':PRAZO_LOTE};
+  'starface-lift-off-tiras-para-o-nariz-8':PRAZO_LOTE,
+  'tajin-clasico-menos-sodio-142g':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl']);

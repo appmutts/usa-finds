@@ -119,6 +119,7 @@ const FOTOS={
 "rhode-pocket-bronze-sunbed-1.jpg":["rhode-pocket-bronze-cor-sunbed","f",0.801],
 "sephora-perfume-sampler-1.jpg":["sephora-perfume-sampler","f",0.8],
 "starface-lift-off-tiras-para-o-nariz-8-1.jpg":["starface-lift-off-tiras-para-o-nariz-8","r",0.787],
+"tajin-clasico-menos-sodio-142g-1.jpg":["tajin-clasico-menos-sodio-142g","r",0.348],
 "tiger-balm-ultra-strength-10g-1.jpg":["tiger-balm-ultra-strength-10g","r",0.806],
 "trader-joes-reusable-tote-bag-1.jpg":["trader-joes-reusable-tote-bag","r",0.797],
 "victorias-secret-bare-vanilla-joy-shimmer-1.jpg":["victorias-secret-bare-vanilla-joy-shimmer","f",0.799],
