@@ -109,7 +109,8 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'dyson-supersonic-travel-ceramic-pink':PRAZO_LOTE,
   'apple-magic-mouse-usb-c-branco':PRAZO_LOTE,
   'starface-lift-off-tiras-para-o-nariz-8':PRAZO_LOTE,
-  'tajin-clasico-menos-sodio-142g':PRAZO_LOTE};
+  'tajin-clasico-menos-sodio-142g':PRAZO_LOTE,
+  'loreal-elvive-wonder-water-hyaluron-200ml':PRAZO_LOTE};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl']);
