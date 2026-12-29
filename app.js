@@ -158,7 +158,7 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_31='2026-12-31T12:00:00-03:00
   'loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml':PRAZO_31,
   'nerds-rainbow':PRAZO_31,'nerds-cherry-lemonade':PRAZO_31,'nerds-very-berry':PRAZO_31,
   'lemme-glow-gomas-60':PRAZO_31,'lemme-immunity-gomas-60':PRAZO_31,'lemme-mini-must-haves-kit-3-potinhos':PRAZO_31,
-  'monday-mascara-deep-moisture-queratina-250ml':PRAZO_31,'monday-shampoo-a-seco-original-37g':PRAZO_31,'natures-bounty-hair-skin-nails-capsulas-150':PRAZO_31};
+  'monday-mascara-deep-moisture-queratina-250ml':PRAZO_31,'monday-shampoo-a-seco-original-37g':PRAZO_31,'natures-bounty-hair-skin-nails-capsulas-150':PRAZO_31,'natures-bounty-biotina-10000-mcg-90-capsulas':PRAZO_31};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom','elf-power-grip-gold-drip-primer','elf-power-grip-gold-drip-setting-spray']);
