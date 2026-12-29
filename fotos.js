@@ -72,6 +72,7 @@ const FOTOS={
 "good-girl.jpg":["good-girl","r",1.195],
 "got2b-glued-gel-sobrancelha-baby-hair-1.jpg":["got2b-glued-gel-sobrancelha-baby-hair","r",0.361],
 "gucci-flora.jpg":["gucci-flora","r",1.434],
+"hidden-valley-ranch-original-473ml-1.jpg":["hidden-valley-ranch-original-473ml","r",0.497],
 "jo-malone-travel-cologne-duo-1.jpg":["jo-malone-travel-cologne-duo","r",1.01],
 "kate-spade-aba-preta.jpg":["kate-spade-aba-preta","r",1.886],
 "kate-spade-bau-camurca-marrom-laco.jpg":["kate-spade-bau-camurca-marrom-laco","r",1.007],
