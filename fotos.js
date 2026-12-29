@@ -11,6 +11,7 @@ const FOTOS={
 "bath-body-works-platinum-diamond-shimmer-mist-1.jpg":["bath-body-works-platinum-diamond-shimmer-mist","r",0.217],
 "bath-body-works-platinum-fine-fragrance-mist-1.jpg":["bath-body-works-platinum-fine-fragrance-mist","r",0.279],
 "bath-body-works-platinum-ultimate-hydration-body-cream-1.jpg":["bath-body-works-platinum-ultimate-hydration-body-cream","r",0.37],
+"bounce-pet-hair-lencos-secadora-30-folhas-1.jpg":["bounce-pet-hair-lencos-secadora-30-folhas","r",1.459],
 "celimax-vita-a-retinal-shot-15ml-1.jpg":["celimax-vita-a-retinal-shot-15ml","r",0.208],
 "chick-fil-a-sauce-226g-1.jpg":["chick-fil-a-sauce-226g","r",0.548],
 "coach-bau-couro-marrom-alca-longa-2.jpg":["coach-bau-couro-marrom-alca-longa","e",1.123],
