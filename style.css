@@ -146,6 +146,16 @@ img.t-auto{opacity:0}
 .pedir h2{font-size:32px}.pedir p{color:var(--mut);margin-top:8px}
 @media(min-width:760px){.pedir{grid-template-columns:1fr auto;align-items:center;padding:36px 40px}}
 
+/* botao do grupo de WhatsApp (verde e icone na cor da marca: nao mudar) */
+.grp{position:fixed;right:max(14px,calc((100vw - 1232px)/2));bottom:calc(16px + env(safe-area-inset-bottom));z-index:24;display:flex;flex-direction:column;align-items:flex-end;border-radius:28px;transition:transform .2s}
+.grp-i{width:54px;height:54px;border-radius:50%;background:#25d366;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgb(60 24 20/.28);flex:none}.grp-i img{display:block}
+.grp-t{background:var(--luz);color:var(--ink);font-size:15px;font-weight:600;white-space:nowrap;padding:8px 14px;margin-bottom:8px;border-radius:99px;box-shadow:0 3px 12px rgb(60 24 20/.2);transition:opacity .2s,transform .2s,visibility .2s}
+.grp.so{pointer-events:none}.grp.so .grp-i{pointer-events:auto}.grp.so .grp-t{opacity:0;visibility:hidden;transform:translateY(10px)}
+@media(hover:hover){.grp.so:hover .grp-t{opacity:1;visibility:visible;transform:none}}.grp.so:focus-visible .grp-t{opacity:1;visibility:visible;transform:none}
+body.tem-barra .grp{bottom:calc(88px + env(safe-area-inset-bottom))}
+body.tem-grp footer.rod .rod-w{padding-bottom:calc(92px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body.tem-barra .grp{bottom:24px}.grp{bottom:24px}}
+
 /* botoes */
 .bt{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:52px;padding:0 24px;border-radius:99px;border:0;background:var(--ac);color:var(--sobre);font-size:16px;font-weight:600;cursor:pointer;text-align:center;transition:background .15s}
 .bt:hover{background:var(--ac2)}
@@ -303,7 +313,8 @@ footer .logo{color:var(--sobre);--estrela:var(--card2);justify-self:start}footer
 .rod-l{display:flex;flex-wrap:wrap;gap:0 22px}.rod-l a{min-height:44px;display:flex;align-items:center;font-weight:600}
 .rod .priv{font-size:14px;line-height:1.45;max-width:52ch}
 body.tem-barra footer.rod .rod-w{padding-bottom:calc(100px + env(safe-area-inset-bottom))}
-@media(min-width:900px){body.tem-barra footer.rod .rod-w{padding-bottom:34px}}
+body.tem-barra.tem-grp footer.rod .rod-w{padding-bottom:calc(164px + env(safe-area-inset-bottom))}
+@media(min-width:900px){body.tem-barra footer.rod .rod-w,body.tem-grp footer.rod .rod-w,body.tem-barra.tem-grp footer.rod .rod-w{padding-bottom:34px}}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;scroll-behavior:auto!important}}
 
 /* aba Sob encomenda */

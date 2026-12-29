@@ -239,6 +239,7 @@ function chrome(tipo){
     h('div','rod-l',h('a',{href:'./'},'Loja'),h('a',{href:'./?aba=encomenda'},'Sob encomenda'),h('a',{href:'carrinho.html'},'Sacola'),h('a',{href:'termos.html'},'Termos de compra')),
     h('p','priv','Registramos as páginas e produtos que você vê, sem dados pessoais, para melhorar a loja. ',h('a',{href:'termos.html#privacidade'},'Saiba mais')),
     RS.interno?h('p','priv','Modo interno: navegação não registrada.'):null)));
+  if(GRUPO&&(tipo==='home'||tipo==='produto'))botaoGrupo();
   rastroPagina(tipo);
   const on=()=>hd.classList.toggle('rolou',scrollY>4);addEventListener('scroll',on,{passive:true});on();
 }
@@ -491,9 +492,27 @@ function secoes(r,onMudou){const w=h('div','secoes');
   for(const [c,l] of porCat(r)){const pouco=l.length<=2,t=h('div',pouco?'grade pouco n'+l.length:'trilho');for(const p of l)t.append(card(p,onMudou,l.length===1));
     w.append(h('section',{class:'secao',id:'c-'+catSlug(c)},h('div','sec-t',h('h2',null,c),pouco?null:h('a',Object.assign({class:'sec-v'},irCat(c)),'Ver '+(l.length>9?'os '+l.length:'todos'),ico('arrow',17))),t))}
   return w}
+/* grupo de WhatsApp: para tirar o botao da loja, deixe GRUPO vazio; para trocar o convite, troque so este endereco */
+const GRUPO='https://chat.whatsapp.com/DdzRJI3zcMJBVCHCRBf0je';
+const linkGrupo=(at,...c)=>h('a',Object.assign({href:GRUPO,target:'_blank',rel:'noopener noreferrer nofollow'},at),...c);
+/* botao redondo no canto; a etiqueta aparece uma vez so por pessoa e some ao rolar ou em 5 segundos */
+function jaViuGrupo(){for(const g of ['localStorage','sessionStorage'])try{const s=window[g];if(s.getItem('uf_grupo'))return true;s.setItem('uf_grupo','1');return false}catch(e){}return true}
+function botaoGrupo(){
+  const b=linkGrupo({class:'grp','aria-label':'Entrar no grupo de promoções no WhatsApp'},h('span','grp-t','Entrar no grupo'),h('span','grp-i',h('img',{src:'img/marca/whatsapp.svg',alt:'',width:30,height:30})));
+  let y0=null,tm;const fecha=()=>{b.classList.add('so');logo();clearTimeout(tm);removeEventListener('scroll',on)},on=()=>{if(y0===null)y0=scrollY;else if(Math.abs(scrollY-y0)>30)fecha()};
+  if(jaViuGrupo())b.classList.add('so');else{setTimeout(()=>{y0=scrollY;addEventListener('scroll',on,{passive:true})},900);tm=setTimeout(fecha,5000)}
+  /* parado, nunca fica em cima de um botao: sobe ate achar um lugar livre (so mexe quando a rolagem para) */
+  let dy=0,td;const desvia=()=>{const c=getComputedStyle(b),dir=document.documentElement.clientWidth-(parseFloat(c.right)||0),bx=innerHeight-(parseFloat(c.bottom)||0),F=8,
+      eu=[...b.children].slice(b.classList.contains('so')?1:0).map(e=>{const l=dir-b.offsetWidth+e.offsetLeft,t=bx-b.offsetHeight+e.offsetTop;return[l,t,l+e.offsetWidth,t+e.offsetHeight]}),
+      bs=[...document.querySelectorAll('main button:not(.slide),main .bt,main .sec-v')].filter(e=>!e.closest('.barra')).map(e=>e.getBoundingClientRect()).filter(q=>q.height&&q.bottom>0&&q.top<innerHeight);
+    let n=0;for(let k=0;k<12;k++){let m=n;for(const [l,t,r,d] of eu)for(const q of bs)if(q.right>l-F&&q.left<r+F&&q.bottom>t-n-F&&q.top<d-n+F)m=Math.max(m,Math.ceil(d-q.top+F));if(m===n)break;n=m}
+    if(n>innerHeight*.5)n=0;if(n!==dy){dy=n;b.style.transform=n?'translateY('+-n+'px)':''}},logo=()=>{clearTimeout(td);td=setTimeout(desvia,140)};
+  addEventListener('scroll',logo,{passive:true});addEventListener('resize',logo);if(window.ResizeObserver)new ResizeObserver(desvia).observe(document.body);
+  document.body.classList.add('tem-grp');document.body.append(b)}
 let CATS_MENU=[];
 function abreMenu(){const l=h('div','menu-l');let fo;
   for(const c of CATS_MENU){const o=irCat(c),k=o.onclick;o.onclick=e=>{k(e);fo&&fo.fechar()};l.append(h('a',o,c,ico('chevr',20)))}
+  if(GRUPO)l.append(linkGrupo({},'Grupo de promoções',ico('chevr',20)));
   l.append(h('button',{type:'button',onclick:()=>{fo.fechar();setTimeout(abrePedir,280)}},'Encomendar um produto',ico('chevr',20)),h('a',{href:'termos.html'},'Termos de compra',ico('chevr',20)));
   fo=folha('Menu',l)}
 async function home(){
