@@ -152,7 +152,7 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_30='2026-12-31T00:00:00-03:00
   'colgate-wisp-max-fresh-24-mini-escovas':'2026-12-29T23:23:00-03:00'};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
-const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm']);
+const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom']);
 function semVenda(p){
   if(venceu(p)||FORA_DE_VENDA.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
