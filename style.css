@@ -232,6 +232,8 @@ body.tem-grp footer.rod .rod-w{padding-bottom:calc(92px + env(safe-area-inset-bo
 .step button:disabled{opacity:.35;cursor:not-allowed}
 .step span{min-width:26px;text-align:center;font-weight:600;font-variant-numeric:tabular-nums}
 .vars{margin:18px 0 0}
+.vars .gen{margin:14px 0 8px;font-size:15px;font-weight:600}
+.vars h3+.gen{margin-top:0}
 .pd .aviso{margin:16px 0 0;padding:14px 16px;border-radius:16px;background:var(--card);font-weight:500;line-height:1.45;white-space:pre-line}
 details.sec{border-top:1px solid var(--line)}details.sec:last-of-type{border-bottom:1px solid var(--line)}
 details.sec summary{list-style:none;display:flex;align-items:center;justify-content:space-between;min-height:56px;cursor:pointer;font-size:17px;font-weight:600}
