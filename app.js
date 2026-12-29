@@ -109,7 +109,7 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_31='2026-12-31T12:00:00-03:00
   'dyson-supersonic-travel-ceramic-pink':PRAZO_LOTE,
   'apple-magic-mouse-usb-c-branco':PRAZO_LOTE,
   'starface-lift-off-tiras-para-o-nariz-8':PRAZO_LOTE,
-  'tajin-clasico-menos-sodio-142g':PRAZO_LOTE,
+  'tajin-clasico-menos-sodio-142g':PRAZO_31,
   /* fotos do outlet (Kate Spade e GAP): saem junto com o lote, a pedido */
   'kate-spade-ivy-camurca-verde':PRAZO_LOTE,
   'kate-spade-ivy-tweed-branca-perolas':PRAZO_LOTE,
