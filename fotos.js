@@ -6,6 +6,7 @@ const FOTOS={
 "anua-heartleaf-oleo-de-limpeza-200ml-1.jpg":["anua-heartleaf-oleo-de-limpeza-200ml","r",0.298],
 "apple-magic-mouse-usb-c-branco-1.jpg":["apple-magic-mouse-usb-c-branco","r",3.596],
 "apple-watch-se-3-gps-40mm-estelar-areia-pm-1.jpg":["apple-watch-se-3-gps-40mm-estelar-areia-pm","r",0.854],
+"banana-boat-kids-sport-bastao-fps-50-14g-1.jpg":["banana-boat-kids-sport-bastao-fps-50-14g","r",0.624],
 "bath-body-works-platinum-body-butter-1.jpg":["bath-body-works-platinum-body-butter","r",1.133],
 "bath-body-works-platinum-diamond-shimmer-mist-1.jpg":["bath-body-works-platinum-diamond-shimmer-mist","r",0.217],
 "bath-body-works-platinum-fine-fragrance-mist-1.jpg":["bath-body-works-platinum-fine-fragrance-mist","r",0.279],
