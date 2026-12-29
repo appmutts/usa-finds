@@ -2,6 +2,7 @@
 const FOTOS={
 "abib-collagen-eye-patch-60-adesivos-1.jpg":["abib-collagen-eye-patch-60-adesivos","r",1.737],
 "abib-collagen-wrapping-mask-100ml-1.jpg":["abib-collagen-wrapping-mask-100ml","r",0.73],
+"after-bite-caneta-coceira-picada-14ml-1.jpg":["after-bite-caneta-coceira-picada-14ml","r",0.434],
 "anua-heartleaf-oleo-de-limpeza-200ml-1.jpg":["anua-heartleaf-oleo-de-limpeza-200ml","r",0.298],
 "apple-magic-mouse-usb-c-branco-1.jpg":["apple-magic-mouse-usb-c-branco","r",3.596],
 "apple-watch-se-3-gps-40mm-estelar-areia-pm-1.jpg":["apple-watch-se-3-gps-40mm-estelar-areia-pm","r",0.854],
