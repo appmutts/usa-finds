@@ -491,9 +491,15 @@ function secoes(r,onMudou){const w=h('div','secoes');
   for(const [c,l] of porCat(r)){const pouco=l.length<=2,t=h('div',pouco?'grade pouco n'+l.length:'trilho');for(const p of l)t.append(card(p,onMudou,l.length===1));
     w.append(h('section',{class:'secao',id:'c-'+catSlug(c)},h('div','sec-t',h('h2',null,c),pouco?null:h('a',Object.assign({class:'sec-v'},irCat(c)),'Ver '+(l.length>9?'os '+l.length:'todos'),ico('arrow',17))),t))}
   return w}
+/* grupo de WhatsApp: para tirar o botao da loja, deixe GRUPO vazio; para trocar o convite, troque so este endereco */
+const GRUPO='https://chat.whatsapp.com/DdzRJI3zcMJBVCHCRBf0je';
+const linkGrupo=(cls,...c)=>h('a',{class:cls,href:GRUPO,target:'_blank',rel:'noopener noreferrer nofollow'},...c);
+const faixaGrupo=()=>GRUPO?linkGrupo('grp',ico('fala',26),h('span','grp-t',h('b',null,'As promoções saem primeiro no grupo'),h('span',null,'Entre pelo WhatsApp')),h('span','bt',h('span',null,'Entrar'),h('span','gx',' no grupo'))):null;
+const linhaGrupo=()=>GRUPO?linkGrupo('grp-l',ico('fala',22),h('span',null,'As promoções saem primeiro no grupo. ',h('b',null,'Entrar no grupo')),ico('chevr',20)):null;
 let CATS_MENU=[];
 function abreMenu(){const l=h('div','menu-l');let fo;
   for(const c of CATS_MENU){const o=irCat(c),k=o.onclick;o.onclick=e=>{k(e);fo&&fo.fechar()};l.append(h('a',o,c,ico('chevr',20)))}
+  if(GRUPO)l.append(linkGrupo('','Grupo de promoções',ico('chevr',20)));
   l.append(h('button',{type:'button',onclick:()=>{fo.fechar();setTimeout(abrePedir,280)}},'Encomendar um produto',ico('chevr',20)),h('a',{href:'termos.html'},'Termos de compra',ico('chevr',20)));
   fo=folha('Menu',l)}
 async function home(){
@@ -504,7 +510,7 @@ async function home(){
   const busca=h('div','busca',ico('search',22),bi,bx);
   const fb=h('button',{class:'filtrar',type:'button','aria-haspopup':'dialog'},ico('sliders'),h('span',null,'Filtrar'),h('i',{hidden:true}),ico('chevr',20));
   const ctl=h('div','ctl',busca,fb),cab=h('div',{class:'cat-cab',hidden:true}),lista=h('div',{id:'lista','aria-live':'polite'}),capa=h('div',{class:'capa',hidden:true});
-  R.replaceWith(capa,ctl);ctl.after(cab);cab.after(lista);
+  R.replaceWith(capa,ctl);ctl.after(cab);cab.after(lista);const gr=faixaGrupo();if(gr){gr.hidden=true;ctl.after(gr)}
   const catAtual=()=>{try{return catSlug(new URLSearchParams(location.search).get('c')||'')}catch(e){return''}};
   const abaAtual=()=>{try{return new URLSearchParams(location.search).get('aba')==='encomenda'}catch(e){return false}};
   let CAT=catAtual(),ABA=abaAtual();
@@ -528,7 +534,7 @@ async function home(){
   function desenha(){
     const n=nFiltros(F),bd=fb.querySelector('i');bd.hidden=!n;bd.textContent=n;bx.hidden=!F.q;
     lista.textContent='';cab.textContent='';const enc=ABA&&ESG.length>0;cab.hidden=!CAT&&!enc;fb.hidden=enc;ctl.classList.toggle('so',enc);pe.hidden=enc;
-    const vit=!enc&&!CAT&&!F.q&&!nFiltros(F);if(capa.hidden===vit){capa.hidden=!vit;if(!vit&&document.activeElement===bi)scrollTo(0,0)}
+    const vit=!enc&&!CAT&&!F.q&&!nFiltros(F);if(gr)gr.hidden=!vit;if(capa.hidden===vit){capa.hidden=!vit;if(!vit&&document.activeElement===bi)scrollTo(0,0)}
     NOVOS=novidades(PS);CATS_MENU=[...(NOVOS.length?['Novidades']:[]),...porCat(PS).map(x=>x[0]).filter(c=>c!=='Outros'),...(ESG.length?[ABA_ENC]:[])];const nv=document.querySelector('.cats-topo');if(nv){nv.textContent='';for(const c of CATS_MENU)nv.append(h('a',Object.assign({'aria-current':(c===ABA_ENC?enc:!enc&&CAT===catSlug(c))?'page':null},irCat(c)),c))}
     if(vit){const sg=PS.filter(p=>p.estoque>0).map(p=>p.slug).join();if(sg!==capaDe){capaDe=sg;capa.textContent='';capa.append(topoLoja(PS))}}
     const volta=()=>h('a',{class:'cat-volta',href:qs(''),onclick:e=>{e.preventDefault();empurra(qs(''));CAT='';ABA=false;padrao();desenha();scrollTo(0,0)}},ico('back',18),'Voltar para a loja');
@@ -710,6 +716,7 @@ async function produto(){
     if(desc)sec('Descrição',desc,true);if(origem)sec('Origem',origem);
     const [ret,...ent]=RETIRADA.split('. ');/* esgotado (encomenda) tem o mesmo aviso, so sem a data deste lote */
     d.append(h('div','retira',ico('pin',22),h('div',null,h('b',null,esg?ret.split(' a partir')[0]:ret),h('span',null,ent.join('. ')))));
+    const gl=linhaGrupo();if(gl)d.append(gl);
     d.append(dets);
     /* acoes */
     const ac=h('div','barra');
