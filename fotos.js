@@ -120,6 +120,7 @@ const FOTOS={
 "kong-dr-noyz-urso-xs-1.jpg":["kong-dr-noyz-urso-xs","r",0.511],
 "lacoste-plissada-bege.jpg":["lacoste-plissada-bege","r",0.852],
 "lacoste-plissada-verde-escuro.jpg":["lacoste-plissada-verde-escuro","r",0.86],
+"loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml-1.jpg":["loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml","r",0.304],
 "loreal-elvive-wonder-water-hyaluron-200ml-1.jpg":["loreal-elvive-wonder-water-hyaluron-200ml","r",0.35],
 "loreal-infallible-3-second-spray-fixador-1.jpg":["loreal-infallible-3-second-spray-fixador","r",0.546],
 "mario-badescu-kit-5-mini-brumas-1.jpg":["mario-badescu-kit-5-mini-brumas","r",1.414],

@@ -154,7 +154,8 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_31='2026-12-31T12:00:00-03:00
   'banana-boat-kids-sport-bastao-fps-50-14g':PRAZO_31,
   'panda-express-molho-de-laranja-588g':PRAZO_31,
   'bounce-pet-hair-lencos-secadora-30-folhas':PRAZO_31,
-  'hidden-valley-ranch-original-473ml':PRAZO_31};
+  'hidden-valley-ranch-original-473ml':PRAZO_31,
+  'loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml':PRAZO_31};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom','elf-power-grip-gold-drip-primer','elf-power-grip-gold-drip-setting-spray']);
@@ -348,7 +349,7 @@ let PADRAO='asc'; /* ordem sem filtro: menor preco; em Novidades, os mais novos 
 const F0=()=>({q:'',cats:new Set(),marcas:new Set(),min:'',max:'',ordem:PADRAO,fav:false});
 /* busca: sem acento, sem apostrofo ou ponto, palavras em qualquer ordem */
 const chao=s=>norm(s).replace(/['\u2019\u2018`\u00b4.]/g,'').replace(/[^a-z0-9]+/g,' ').trim(),VAZIAS=new Set(['a','o','de','da','do','para','pra','com','e']);
-const OUTROS_NOMES=[[/lip tint/,'batom gloss labial'],[/pet head|millers forge/,'cachorro cao caes dog'],[/tote/,'sacola bolsa'],[/watch/,'relogio'],[/magic mouse/,'mouse sem fio computador'],[/meta /,'oculos'],[/blush|bronze|highlight/,'maquiagem make'],[/setting|primer|fixador/,'maquiagem make'],[/dyson/,'secador cabelo'],[/owala/,'garrafa copo'],[/perfum|mist|cologne/,'perfume'],[/nerds/,'bala doce'],[/kong/,'brinquedo cachorro cao pet pelucia'],[/dr teal.*espuma/,'sais bolhas banheira bubble bath'],[/creme dental/,'pasta de dente'],[/after bite/,'mosquito pernilongo inseto alergia farmacia'],[/banana boat/,'sol praia piscina crianca filtro solar'],[/hidden valley/,'molho salada tempero comida dip hamburguer'],[/bounce/,'lenco folha amaciante secadora roupa lavanderia pelo cachorro cao gato dog'],[/panda express/,'molho chines agridoce frango orange chicken tempero comida'],[/chick-fil|barbecue/,'molho churrasco bbq tempero comida']];
+const OUTROS_NOMES=[[/lip tint/,'batom gloss labial'],[/pet head|millers forge/,'cachorro cao caes dog'],[/tote/,'sacola bolsa'],[/watch/,'relogio'],[/magic mouse/,'mouse sem fio computador'],[/meta /,'oculos'],[/blush|bronze|highlight/,'maquiagem make'],[/setting|primer|fixador/,'maquiagem make'],[/dyson/,'secador cabelo'],[/owala/,'garrafa copo'],[/perfum|mist|cologne/,'perfume'],[/nerds/,'bala doce'],[/kong/,'brinquedo cachorro cao pet pelucia'],[/dr teal.*espuma/,'sais bolhas banheira bubble bath'],[/creme dental/,'pasta de dente'],[/after bite/,'mosquito pernilongo inseto alergia farmacia'],[/banana boat/,'sol praia piscina crianca filtro solar'],[/elvive/,'elseve loreal cabelo tratamento'],[/raiz oleosa/,'soro couro cabeludo oleosidade cabelo oleoso'],[/hidden valley/,'molho salada tempero comida dip hamburguer'],[/bounce/,'lenco folha amaciante secadora roupa lavanderia pelo cachorro cao gato dog'],[/panda express/,'molho chines agridoce frango orange chicken tempero comida'],[/chick-fil|barbecue/,'molho churrasco bbq tempero comida']];
 const textoBusca=p=>{if(p._tb==null){const t=chao(p.nome+' '+p.marca+' '+p.cat+' '+(p.busca||''));p._tb=t+OUTROS_NOMES.filter(([x])=>x.test(t)).map(x=>' '+x[1]).join('')}return p._tb};
 function filtra(ps,F){
   const q=chao(F.q).split(' ').filter(Boolean),q2=q.filter(x=>!VAZIAS.has(x)),ps_=q2.length?q2:q,fv=favs();
