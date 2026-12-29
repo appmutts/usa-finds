@@ -83,7 +83,7 @@ const BOLSAS_ESGOTADAS=true,BOLSAS_A_VENDA=new Set(['trader-joes-reusable-tote-b
 /* PRAZO DE VENDA: passada a data (horario de Brasilia), o produto aparece esgotado e nao entra na sacola nem no pagamento.
    Para mudar o lote todo, troque PRAZO_LOTE; para um produto so, troque a data dele na lista. Depois troque o ?v= do app.js nos html.
    E trava do site: o estoque de verdade fica no banco. */
-const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_30='2026-12-31T00:00:00-03:00',VENDE_ATE={
+const PRAZO_LOTE='2026-12-29T00:00:00-03:00',VENDE_ATE={
   'pet-head-ultimutt-clean-300ml':PRAZO_LOTE,
   'owala-freesip-946ml-sweet-talk':PRAZO_LOTE,
   'loreal-infallible-3-second-spray-fixador':PRAZO_LOTE,
@@ -147,12 +147,10 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_30='2026-12-31T00:00:00-03:00
   'gap-moletom-feminino-capuz-rosa-choque-tam-p':PRAZO_LOTE,
   'gap-moletom-feminino-capuz-rosa-choque-tam-m':PRAZO_LOTE,
   'gap-moletom-feminino-capuz-rosa-choque-tam-g':PRAZO_LOTE,
-  'loreal-elvive-wonder-water-hyaluron-200ml':PRAZO_30,
-  'millers-forge-743c-cortador-de-unhas-caes':PRAZO_30,
   'colgate-wisp-max-fresh-24-mini-escovas':'2026-12-29T23:23:00-03:00'};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
-const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom']);
+const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom','elf-power-grip-gold-drip-primer','elf-power-grip-gold-drip-setting-spray']);
 function semVenda(p){
   if(venceu(p)||FORA_DE_VENDA.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;

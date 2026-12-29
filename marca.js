@@ -11,7 +11,7 @@ const MARCA={
     pendurada:['coach-elora-crossbody-marrom'],
     centro:['trader-joes-reusable-tote-bag','neutrogena-lencos-demaquilantes-20','pet-head-ultimutt-clean-300ml'],
     esquerda:['owala-freesip-946ml-sweet-talk','pet-head-berry-bright-200ml','loreal-infallible-3-second-spray-fixador','pet-head-ultimutt-clean-300ml'],
-    direita:['elf-power-grip-gold-drip-setting-spray','got2b-glued-gel-sobrancelha-baby-hair','loreal-infallible-3-second-spray-fixador','neutrogena-lencos-demaquilantes-7']},
+    direita:['loreal-elvive-wonder-water-hyaluron-200ml','one-size-on-til-dawn-glitter-setting-spray-diamond','got2b-glued-gel-sobrancelha-baby-hair','loreal-infallible-3-second-spray-fixador','neutrogena-lencos-demaquilantes-7']},
   /* cartoes grandes: mostra os dois primeiros que estiverem a venda */
   blocos:[
     {slug:'coach-elora-crossbody-marrom',titulo:['Clássica, para ','todo dia'],texto:'Coach Elora marrom-escuro, com ferragens douradas, alça de mão e alça longa.',botao:'Ver a bolsa'},
@@ -20,7 +20,7 @@ const MARCA={
     {slug:'trader-joes-reusable-tote-bag',titulo:['A sacola ','queridinha'],texto:"Sacola de lona da Trader Joe's, com alças azul-marinho e bolso na frente.",botao:'Ver a sacola'},
     {slug:'pet-head-berry-bright-200ml',titulo:['Para o seu ','cãozinho'],texto:'Pet Head Berry Bright, limpador para cães de pelagem clara.',botao:'Ver o limpador'}],
   /* capa de cada categoria: o primeiro a venda; sem nenhum da lista, usa um produto da propria categoria */
-  capas:{Beleza:['neutrogena-lencos-demaquilantes-20','loreal-infallible-3-second-spray-fixador'],Bolsas:['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom'],Pet:['pet-head-ultimutt-clean-300ml','pet-head-berry-bright-200ml'],'Eletrônicos':['apple-watch-se-3-gps-40mm-estelar-areia-pm','apple-magic-mouse-usb-c-branco']}
+  capas:{Beleza:['loreal-elvive-wonder-water-hyaluron-200ml','one-size-on-til-dawn-glitter-setting-spray-diamond','neutrogena-lencos-demaquilantes-20','loreal-infallible-3-second-spray-fixador'],Bolsas:['trader-joes-reusable-tote-bag','coach-elora-crossbody-marrom'],Pet:['pet-head-ultimutt-clean-300ml','pet-head-berry-bright-200ml'],'Eletrônicos':['apple-watch-se-3-gps-40mm-estelar-areia-pm','apple-magic-mouse-usb-c-branco']}
 };
 document.documentElement.dataset.tema=MARCA.tema;
 const LOGOS={
