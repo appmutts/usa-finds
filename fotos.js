@@ -167,7 +167,7 @@ const FOTOS={
 "rhode-pocket-bronze-sunbed-1.jpg":["rhode-pocket-bronze-cor-sunbed","r",0.553],
 "sephora-perfume-sampler-1.jpg":["sephora-perfume-sampler","r",1.427],
 "starface-lift-off-tiras-para-o-nariz-8-1.jpg":["starface-lift-off-tiras-para-o-nariz-8","r",0.787],
-"sweet-baby-rays-barbecue-original-510g-1.jpg":["sweet-baby-rays-barbecue-original-510g","r",0.517],
+"sweet-baby-rays-barbecue-original-1.jpg":["sweet-baby-rays-barbecue-original","r",0.517],
 "tajin-clasico-menos-sodio-142g-1.jpg":["tajin-clasico-menos-sodio-142g","r",0.348],
 "tiger-balm-ultra-strength-10g-1.jpg":["tiger-balm-ultra-strength-10g","r",0.806],
 "trader-joes-reusable-tote-bag-1.jpg":["trader-joes-reusable-tote-bag","r",0.797],
