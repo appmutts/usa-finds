@@ -1,0 +1,28 @@
+[
+ {
+  "slug": "chick-fil-a-sauce-226g",
+  "nome": "Novidade · Molho Chick-fil-A cremoso e defumado, 226 g",
+  "preco_centavos": 4900,
+  "estoque": 4,
+  "descricao": "O molho da Chick-fil-A em frasco de apertar: cremoso, com notas de mostarda e um toque defumado.\nVai bem com batata frita, frango empanado, sanduíche e hambúrguer. Também serve para marinar o frango antes de assar ou grelhar.\nFrasco de 226 g, com tampa que abre e fecha.\nContém ovo e mostarda, e leva óleo de soja. Se você tem alergia, leia o rótulo antes de usar.\nAgite antes de usar. Depois de aberto, guarde na geladeira.\nO rótulo vem em inglês.",
+  "ativo": true,
+  "teste": false,
+  "arquivos_fotos": [
+   "p/chick-fil-a-sauce-226g/fotos/chick-fil-a-sauce-226g-1.jpg",
+   "p/chick-fil-a-sauce-226g/fotos/chick-fil-a-sauce-226g-2.jpg"
+  ]
+ },
+ {
+  "slug": "sweet-baby-rays-barbecue-original-510g",
+  "nome": "Novidade · Molho barbecue Sweet Baby Ray's Original, 510 g",
+  "preco_centavos": 4900,
+  "estoque": 4,
+  "descricao": "Molho barbecue docinho, encorpado e com sabor defumado.\nBom para costelinha, frango, asinha e hambúrguer, e também para mergulhar batata frita e nuggets.\nFrasco de 510 g, de apertar.\nSem glúten, segundo o rótulo. Contém mostarda e aipo. Se você tem alergia, leia o rótulo antes de usar.\nDepois de aberto, guarde na geladeira.\nO rótulo vem em inglês.",
+  "ativo": true,
+  "teste": false,
+  "arquivos_fotos": [
+   "p/sweet-baby-rays-barbecue-original-510g/fotos/sweet-baby-rays-barbecue-original-510g-1.jpg",
+   "p/sweet-baby-rays-barbecue-original-510g/fotos/sweet-baby-rays-barbecue-original-510g-2.jpg"
+  ]
+ }
+]
