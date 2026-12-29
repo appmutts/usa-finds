@@ -140,6 +140,7 @@ const FOTOS={
 "one-size-on-til-dawn-diamond-1.jpg":["one-size-on-til-dawn-glitter-setting-spray-diamond","r",0.258],
 "one-size-on-til-dawn-mattifying-setting-spray-1.jpg":["one-size-on-til-dawn-mattifying-setting-spray","r",0.251],
 "owala-freesip-946ml-sweet-talk-1.jpg":["owala-freesip-946ml-sweet-talk","r",0.374],
+"panda-express-molho-de-laranja-588g-1.jpg":["panda-express-molho-de-laranja-588g","r",0.327],
 "pet-head-berry-bright-200ml-1.jpg":["pet-head-berry-bright-200ml","r",0.898],
 "pet-head-ultimutt-clean-300ml-1.jpg":["pet-head-ultimutt-clean-300ml","r",0.776],
 "rabanne-fame-gummies-1.jpg":["rabanne-fame-gummies","r",0.874],
