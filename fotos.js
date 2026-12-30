@@ -70,7 +70,7 @@ const FOTOS={
 "gap-sacola-lona-cor-vermelha-bolinhas-1.jpg":["gap-sacola-lona-cor-vermelha-bolinhas","p",0.93],
 "garrafa-owala.jpg":["garrafa-owala","r",0.245],
 "good-girl.jpg":["good-girl","r",1.195],
-"got2b-glued-gel-sobrancelha-baby-hair-1.jpg":["got2b-glued-gel-sobrancelha-baby-hair","r",0.361],
+"got2b-glued-gel-sobrancelha-baby-hair-1.jpg":["got2b-glued-gel-sobrancelha-baby-hair","r",0.339],
 "gucci-flora.jpg":["gucci-flora","r",1.434],
 "hidden-valley-ranch-original-473ml-1.jpg":["hidden-valley-ranch-original-473ml","r",0.497],
 "jo-malone-travel-cologne-duo-1.jpg":["jo-malone-travel-cologne-duo","r",1.01],
