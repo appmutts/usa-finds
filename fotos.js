@@ -148,6 +148,7 @@ const FOTOS={
 "apple-ipad-pro-11-m2-128gb-cinza-espacial-usado-1.jpg":["apple-ipad-pro-11-m2-128gb-cinza-espacial-usado","r",0.721],
 "loreal-true-match-base-liquida-n3-30ml-1.jpg":["loreal-true-match-base-liquida-n3-30ml","r",0.655],
 "loreal-true-match-base-liquida-w4-30ml-1.jpg":["loreal-true-match-base-liquida-w4-30ml","r",0.652],
+"elf-wow-brow-gel-sobrancelha-deep-brown-1.jpg":["elf-wow-brow-gel-sobrancelha-deep-brown","r",0.569],
 "nutella-biscuits-276g-1.jpg":["nutella-biscuits-276g","r",0.762],
 "panda-express-molho-de-laranja-588g-1.jpg":["panda-express-molho-de-laranja-588g","r",0.327],
 "pet-head-berry-bright-200ml-1.jpg":["pet-head-berry-bright-200ml","r",0.898],
