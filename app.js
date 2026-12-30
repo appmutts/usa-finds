@@ -963,6 +963,7 @@ async function sacola(){
         if(!j.url){fo.fechar();
           if(j.erro==='carrinho_vazio'){desenha();return}
           if(j.erro==='indisponivel')return volta('Um item acabou de esgotar. Remova-o para continuar.');
+          if(j.erro==='limite_pedidos')return volta('Você já abriu vários pagamentos seguidos. Espere uma hora e tente de novo.');
           if(j.erro==='cep_inexistente')return volta('CEP não encontrado. Confira o CEP do endereço.');
           if(j.erro==='endereco_invalido')return volta('Não conseguimos validar o endereço. Confira CEP, rua, número e bairro e tente de novo.');
           if(j.erro==='dados_invalidos'){const el=f.elements[j.campo];if(el)el.focus();return volta('Confira o campo: '+(ROT[j.campo]||'dados').replace(' (opcional)','')+'.')}
