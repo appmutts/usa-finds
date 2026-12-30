@@ -169,8 +169,10 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_31='2026-12-31T12:00:00-03:00
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom','elf-power-grip-gold-drip-primer','elf-power-grip-gold-drip-setting-spray']);
+/* tirados do site a pedido (30/12): fora de venda e fora tambem da aba Sob encomenda. O link direto ainda abre, como esgotado. */
+const FORA_DO_SITE=new Set(['millers-forge-743c-cortador-de-unhas-caes']);
 function semVenda(p){
-  if(venceu(p)||FORA_DE_VENDA.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
+  if(venceu(p)||FORA_DE_VENDA.has(p.slug)||FORA_DO_SITE.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
   p.estoque=0;p.disponivel=0;p.libera_em=null;
   if(Array.isArray(p.variacoes))p.variacoes=p.variacoes.map(v=>Object.assign({},v,{estoque:0,disponivel:0}));
@@ -182,7 +184,7 @@ function semVenda(p){
 const aVenda=ps=>ps.filter(p=>p.estoque>0);
 /* familia com alguma cor a venda: cada cor esgotada vira um card proprio na aba, com o link dela */
 function sobEncomenda(ps){const g=new Set(aVenda(ps).map(p=>p.grp).filter(Boolean));
-  return agrupa(ps.filter(p=>p.estoque<=0).map(p=>g.has(p.grp)?Object.assign({},p,{grp:null}):p))}
+  return agrupa(ps.filter(p=>p.estoque<=0&&!FORA_DO_SITE.has(p.slug)).map(p=>g.has(p.grp)?Object.assign({},p,{grp:null}):p))}
 /* produtos de uma mesma familia (slug 'grupo-cor-nome') viram um so card na vitrine; cada cor continua sendo um produto no banco */
 /* foto do cartao de uma familia, quando nao serve a da primeira opcao */
 const CAPA_GRUPO={'vaseline-lip-therapy':'/p/vaseline-lip-therapy/capa-loja.jpg','mini-perfume':'/p/mini-perfume/capa-loja.jpg'};
