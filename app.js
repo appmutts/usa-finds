@@ -165,7 +165,7 @@ const PRAZO_LOTE='2026-12-29T00:00:00-03:00',PRAZO_31='2026-12-31T12:00:00-03:00
   'monday-mascara-deep-moisture-queratina-250ml':PRAZO_31,'monday-shampoo-a-seco-original-37g':PRAZO_31,'heinz-sweet-relish-375ml':PRAZO_31,
   'mini-perfume-op-jimmy-choo':PRAZO_31,'mini-perfume-op-jimmy-choo-floral':PRAZO_31,'mini-perfume-op-versace-eros-pour-femme':PRAZO_31,'mini-perfume-op-versace-bright-crystal-absolu':PRAZO_31,'mini-perfume-op-vince-camuto-amore':PRAZO_31,'mini-perfume-op-versace-dylan-blue':PRAZO_31,'mini-perfume-op-versace-eros-energy':PRAZO_31,'mini-perfume-op-versace-man-eau-fraiche':PRAZO_31,'mini-perfume-op-versace-pour-homme':PRAZO_31,'mini-perfume-op-dolce-gabbana-light-blue-pour-homme':PRAZO_31,'mini-perfume-op-dolce-gabbana-devotion-pour-homme':PRAZO_31,'mini-perfume-op-dolce-gabbana-k-pour-homme':PRAZO_31,
   'vaseline-lip-therapy-op-maple-fizz':PRAZO_31,'vaseline-lip-therapy-op-mochatini':PRAZO_31,'vaseline-lip-therapy-op-butterscotch-chai':PRAZO_31,
-  'loreal-true-match-base-liquida-n3-30ml':PRAZO_31,'tiger-balm-adesivo-grande-4-unidades':PRAZO_31,'tiger-balm-pomada-red-extra-strength-18g':PRAZO_31,
+  'loreal-true-match-base-liquida-n3-30ml':PRAZO_31,'loreal-true-match-base-liquida-w4-30ml':PRAZO_31,'tiger-balm-adesivo-grande-4-unidades':PRAZO_31,'tiger-balm-pomada-red-extra-strength-18g':PRAZO_31,
   'natures-bounty-hair-skin-nails-capsulas-150':PRAZO_31,'natures-bounty-biotina-10000-mcg-90-capsulas':PRAZO_31};
 const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTADO.offset||0)>=Date.parse(d)};
 /* tirados de venda a pedido (24/12): vao para a aba Sob encomenda. Para voltar: tire o slug daqui, troque o ?v= nos html e reponha o estoque no banco. */
