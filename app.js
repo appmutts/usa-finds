@@ -172,7 +172,7 @@ const venceu=p=>{const d=p&&VENDE_ATE[p.slug];return !!d&&Date.now()+(VOFF||ESTA
 const FORA_DE_VENDA=new Set(['sephora-perfume-sampler','gucci-flora','good-girl']);
 /* tirados do site a pedido (30/12): fora de venda e fora tambem da aba Sob encomenda. O link direto ainda abre, como esgotado. */
 const FORA_DO_SITE=new Set(['millers-forge-743c-cortador-de-unhas-caes','apple-watch-se-3-gps-40mm-estelar-areia-pm','coach-elora-crossbody-marrom',
-  'mini-perfume-op-jimmy-choo','mini-perfume-op-jimmy-choo-floral','mini-perfume-op-versace-eros-pour-femme','mini-perfume-op-versace-bright-crystal-absolu','mini-perfume-op-vince-camuto-amore','mini-perfume-op-versace-dylan-blue','mini-perfume-op-versace-eros-energy','mini-perfume-op-versace-man-eau-fraiche','mini-perfume-op-versace-pour-homme','mini-perfume-op-dolce-gabbana-light-blue-pour-homme','mini-perfume-op-dolce-gabbana-devotion-pour-homme','mini-perfume-op-dolce-gabbana-k-pour-homme','loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml']);
+  'loreal-elvive-hyaluron-pure-serum-raiz-oleosa-102ml']);
 function semVenda(p){
   if(venceu(p)||FORA_DE_VENDA.has(p.slug)||FORA_DO_SITE.has(p.slug)){p.estoque=0;p.disponivel=0;p.libera_em=null;return p}
   if(!BOLSAS_ESGOTADAS||p.cat!=='Bolsas'||BOLSAS_A_VENDA.has(p.slug))return p;
